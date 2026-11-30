@@ -1,8 +1,8 @@
 """
-将官方《2027年拟在江苏招生的普通高校专业选考科目要求汇总表.xlsx》转换为标准化 JSON。
+将一张或多张官方选考科目要求 Excel 表转换为标准化 JSON。
 零第三方依赖（仅使用 Python 标准库 zipfile + xml.etree.ElementTree），
-严格遵循 docs/03_rules_data.md 规则：
-- 仅读取 Sheet 1（普通高校专业选考科目要求），不混入 Sheet 2 军队院校专项。
+导入规则：
+- 默认读取每份工作簿的 Sheet 1。仅传入需要纳入数据集的文件与工作表。
 - 记录原始文件 SHA-256 哈希以供来源追溯。
 - 解析所有选考科目要求为结构化 firstSubject + requirementTree（NONE / ALL / ANY / UNKNOWN）。
 - 任何无法明确识别的表达式标为 UNKNOWN + reviewStatus='unknown'，不静默丢弃或猜错。
@@ -124,8 +124,8 @@ def main():
     parser = argparse.ArgumentParser(description="将官方选考科目要求 Excel 转为标准 JSON")
     parser.add_argument(
         "--input",
-        default=os.path.join("data", "raw", "2027年拟在江苏招生的普通高校专业选考科目要求汇总表.xlsx"),
-        help="原始官方 xlsx 文件路径",
+        action="append",
+        help="原始官方 xlsx 文件路径，可重复指定",
     )
     parser.add_argument(
         "--output",
@@ -135,20 +135,30 @@ def main():
     parser.add_argument("--province", default="JS")
     parser.add_argument("--year", type=int, default=2027)
     parser.add_argument("--version", default="JS-2027.1")
-    parser.add_argument("--source-id", default="S01")
+    parser.add_argument("--source-id", action="append", help="来源编号，顺序与 --input 一致")
     parser.add_argument("--scope-note", default="")
     parser.add_argument("--sheets", default="1", help="读取的 sheet 编号列表，逗号分隔，如 1 或 1,2")
     args = parser.parse_args()
 
-    if not os.path.exists(args.input):
-        print(f"[import-official-xlsx] 找不到输入文件: {args.input}", file=sys.stderr)
-        sys.exit(1)
-
-    with open(args.input, "rb") as f:
-        sha256 = hashlib.sha256(f.read()).hexdigest()
+    inputs = args.input or [os.path.join("data", "raw", "2027年拟在江苏招生的普通高校专业选考科目要求汇总表.xlsx")]
+    source_ids = args.source_id or ["S01"]
+    if len(inputs) != len(source_ids) or len(set(source_ids)) != len(source_ids):
+        parser.error("每个输入文件需要一个唯一的 --source-id")
 
     sheet_indices = [int(x.strip()) for x in args.sheets.split(",") if x.strip().isdigit()]
-    sheet_tables = read_sheets_rows(args.input, sheet_indices)
+    raw_sources = []
+    for filename, source_id in zip(inputs, source_ids):
+        if not os.path.isfile(filename):
+            parser.error(f"找不到输入文件: {filename}")
+        with open(filename, "rb") as handle:
+            sha256 = hashlib.sha256(handle.read()).hexdigest()
+        raw_sources.append({"sourceId": source_id, "filename": os.path.basename(filename), "sha256": sha256})
+
+    sheet_tables = (
+        rows
+        for filename in inputs
+        for rows in read_sheets_rows(filename, sheet_indices)
+    )
 
     def find_col(hdrs, candidates):
         for name in candidates:
@@ -235,8 +245,9 @@ def main():
                 }
             )
 
+    source_names = "、".join(f"《{source['filename']}》" for source in raw_sources)
     scope_note = args.scope_note.strip() or (
-        f"依据官方公布的《{os.path.basename(args.input)}》整理（共 {len(offerings)} 条）。"
+        f"依据官方公布的{source_names}整理（共 {len(offerings)} 条）。"
         f"实际招生计划以 {args.year} 年官方公布为准。"
     )
 
@@ -250,10 +261,10 @@ def main():
             "level": "本科/专科（普通高校）",
             "version": args.version,
             "status": "published",
-            "sourceIds": [args.source_id],
+            "sourceIds": source_ids,
             "completeness": "full",
             "scopeNote": scope_note,
-            "rawSha256": sha256,
+            **({"rawSha256": raw_sources[0]["sha256"]} if len(raw_sources) == 1 else {"rawSources": raw_sources}),
         },
         "offerings": offerings,
     }
@@ -263,7 +274,8 @@ def main():
         json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
 
     print(f"[import-official-xlsx] 转换成功 -> {args.output}")
-    print(f"  原始文件 SHA-256: {sha256}")
+    for source in raw_sources:
+        print(f"  原始文件 SHA-256 ({source['sourceId']}): {source['sha256']}")
     print(f"  去重后总条目数: {len(offerings)} (跳过重复业务键: {dup_count})")
     print(f"  学历层次分布: {dict(level_counter)}")
     print(f"  不同要求表达式种类: {len(expr_counter)}，待复核 unknown: {unknown_count}")

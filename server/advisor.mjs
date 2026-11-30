@@ -77,16 +77,23 @@ function matchOfferingForSubjects(subjectSet, offering) {
  * 预计算 12 种组合在江苏 2027 官方全量库（79,753 条）上的真实可报覆盖统计。
  * 启动时计算一次并缓存（耗时 < 150ms），后续请求 0ms 读取。
  */
-export function buildCombinationMajorStats(allOfferings) {
+export function buildCombinationMajorStats(allOfferings, industries = []) {
   const result = {};
+  const industryCandidates = new Map(
+    industries.flatMap(({ pathways }) => pathways.map(({ major }) => [major, []]))
+  );
   let totalAll = 0;
   let totalUndergrad = 0;
   let totalVocational = 0;
 
   for (const off of allOfferings) {
     totalAll += 1;
-    if (off.level === '本科') totalUndergrad += 1;
-    else totalVocational += 1;
+    if (off.level === '本科') {
+      totalUndergrad += 1;
+      industryCandidates.get(off.majorName.trim())?.push(off);
+    } else {
+      totalVocational += 1;
+    }
   }
 
   for (const combo of COMBINATIONS) {
@@ -150,6 +157,18 @@ export function buildCombinationMajorStats(allOfferings) {
       .filter((t) => t.coveragePct < 50 && t.totalUndergrad > 0)
       .sort((a, b) => a.coveragePct - b.coveragePct);
 
+    const localIndustryPaths = industries.flatMap(({ name, pathways }) => {
+      for (const { major, job } of pathways) {
+        const example = industryCandidates.get(major)?.find(
+          (offering) => matchOfferingForSubjects(subjectSet, offering) === 'eligible'
+        );
+        if (example) {
+          return [{ industry: name, major, job, institution: example.institutionName, requirement: example.requirementRaw }];
+        }
+      }
+      return [];
+    });
+
     result[combo.id] = {
       combinationId: combo.id,
       displayName: combo.displayName,
@@ -168,6 +187,7 @@ export function buildCombinationMajorStats(allOfferings) {
       tracks,
       strongTracks,
       restrictedTracks,
+      ...(localIndustryPaths.length ? { localIndustryPaths } : {}),
     };
   }
 

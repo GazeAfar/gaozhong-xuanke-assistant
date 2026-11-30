@@ -1,6 +1,6 @@
 # 阿里云 ECS 部署指南
 
-本服务为零第三方运行时依赖的 Node.js 20 Web + SSR 服务，启动时仅加载各省轻量 `*-stats.json`（约 15 KB/省，支持毫秒级冷启动），院校明细按省份懒加载并由有界 LRU 缓存管理（默认最多常驻 2 省），即使接入 5 省（43.4 万+ 条）内存占用仍稳定在 150–220 MB，无需额外部署数据库。
+本服务为零第三方运行时依赖的 Node.js 20 Web + SSR 服务，启动时仅加载各省轻量 `*-stats.json`（约 15 KB/省，支持毫秒级冷启动），院校明细按省份懒加载并由有界 LRU 缓存管理（默认最多常驻 2 省），无需额外部署数据库。
 
 ## 1. 上传必要文件到阿里云 ECS
 
@@ -41,6 +41,7 @@ docker run -d --name xuanke-web --restart unless-stopped \
    - 首页：`https://xuanke.visc.cn/`
    - 江苏选科分析：`https://xuanke.visc.cn/jiangsu`
    - 湖北选科分析：`https://xuanke.visc.cn/hubei`
+   - 辽宁选科分析：`https://xuanke.visc.cn/liaoning`
    - 站点地图：`https://xuanke.visc.cn/sitemap.xml`
    - 爬虫规则与 AI 检索说明：`https://xuanke.visc.cn/robots.txt`、`https://xuanke.visc.cn/llms.txt`
 3. 将 `https://xuanke.visc.cn/sitemap.xml` 提交至 Google Search Console 与百度搜索资源平台加速收录。

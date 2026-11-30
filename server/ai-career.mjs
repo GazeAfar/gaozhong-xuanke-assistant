@@ -1,4 +1,5 @@
 import { resolveProvince } from './provinces.mjs';
+import { PROVINCE_INDUSTRY_ANALYSIS } from './province-industries.mjs';
 
 /**
  * 毕业年就业形势 AI 分析与预估模块（家长大白话 + 国内政策与体制/央国企特色版）：
@@ -98,14 +99,28 @@ function buildTrackMacroOutlook(prov) {
   };
 }
 
+function explainLocalIndustryOptions(provinceName, paths = []) {
+  const [first, second, third] = paths;
+  if (!first) return '';
+  let analysis = `如果打算在${provinceName}就业，这组科目保留了${first.major}，以后可关注${first.job}。`;
+  if (second) {
+    analysis += `也可以读${second.major}，了解${second.job}这类工作。`;
+  }
+  if (third) {
+    analysis += `如果对${third.industry}感兴趣，${third.major}也可以作为了解${third.job}的入口。`;
+  }
+  return analysis;
+}
+
 function buildHeuristicCareerOutlook(report) {
   const { examYear, gradYear, masterGradYear, recommendations } = report;
   const prov = resolveProvince(report.provinceCode || report.provinceName || 'JS');
   const trackMap = buildTrackMacroOutlook(prov);
+  const industryAnalysis = PROVINCE_INDUSTRY_ANALYSIS[prov.code];
 
   const macroSummary =
     `按时间算，孩子 ${examYear} 年参加${prov.name}高考，大约 ${gradYear} 年本科毕业（如果读研，大约 ${masterGradYear} 年步入社会）。` +
-    `无论是走国内市场化企业、出国/涉外发展，还是冲刺体制与央国企，未来 5–8 年的就业大盘都绕不开下面四个大方向：`;
+    `无论是走国内市场化企业、出国/涉外发展，还是冲刺体制与央国企，可以从全国就业趋势和本省产业两个层面了解可能的职业方向。`;
 
   const macroPillars = [
     {
@@ -118,7 +133,7 @@ function buildHeuristicCareerOutlook(report) {
       icon: '🏭',
       theme: 'teal',
       title: '国内市场大盘（大多数普通人的主战场）',
-      body: `全社会 80% 以上的就业岗位依然在民营和市场化企业。未来需求最稳的三大块：一是${prov.regionIndustryNote}；二是人工智能、工业软件与数字化服务；三是我国人口老龄化带来的医疗、康复、养老与健康消费。`,
+      body: '求职可以关注制造业数字化、工业软件，以及医疗、康复和养老服务等方向。不同岗位对专业、学历和实践经历的要求各有差异。',
     },
     {
       icon: '🏛',
@@ -133,6 +148,15 @@ function buildHeuristicCareerOutlook(report) {
       body: `与传统房地产挂钩的行业及纯打杂文职机会会越来越少。同时要看清学历分化：${prov.name}重点市级电网、大城市三甲医院、省市选调生、高校辅导员和核心芯片/AI 算法岗基本起步要硕士；但民营制造与科技企业工程岗、电商/运营、铁路与电厂一线、银行支行及国考省考基层岗位，本科毕业依然可以直接报名。`,
     },
   ];
+
+  if (industryAnalysis) {
+    macroPillars.push({
+      icon: '📍',
+      theme: 'local',
+      title: `${prov.name}特色产业`,
+      body: industryAnalysis,
+    });
+  }
 
   const shownTrackKeys = new Set();
   const top1Rec = recommendations[0] || null;
@@ -246,7 +270,7 @@ function buildHeuristicCareerOutlook(report) {
     if (hasPhyChem) {
       strategicSummary =
         `选「${rec.shortName}」最大的好处是“体制内外两头通吃”：${prov.name} 2027 官方专业表里 ${stats.undergradCoveragePct}% 的本科专业都能报。` +
-        `不管是冲国家电网（电气）、铁路系统（轨交/车辆）、军工与能源央企，还是进人工智能、芯片和${prov.name}本地高端制造企业，或者考公报计算机/财会/法学岗位，路子几乎全通` +
+        `不管是冲国家电网（电气）、铁路系统（轨交/车辆）、军工与能源央企，还是进人工智能、芯片和高端制造企业，或者考公报计算机/财会/法学岗位，路子几乎全通` +
         (hasBio
           ? '；再加上选了生物，连公立医院对口的临床医学和生物医药也能全覆盖。'
           : hasPol
@@ -271,6 +295,7 @@ function buildHeuristicCareerOutlook(report) {
       diffFromTop1,
       reusedTrackLabels,
       strategicSummary,
+      localIndustryAnalysis: explainLocalIndustryOptions(prov.name, stats.localIndustryPaths),
       trackAnalyses: topTracks,
     };
   });
@@ -379,11 +404,10 @@ ${topSummary}
     });
 
     return {
+      ...fallback,
       mode: 'live_llm',
       modelName: `实时 AI 大模型（${model}）`,
-      disclaimer: fallback.disclaimer,
       macroSummary: parsed.macroSummary || fallback.macroSummary,
-      macroPillars: fallback.macroPillars,
       byCombination: mergedCombos,
     };
   } catch (err) {

@@ -1,6 +1,6 @@
 # 高中选科助手（https://xuanke.visc.cn）
 
-> 面向全国高一学生与家长的免费新高考选科决策与就业分析工具（支持 3+1+2 并陆续覆盖 3+3 省份）。目前已上线 5 个高考大省：**江苏省（79,753 条）**、**湖北省（81,803 条）**、**河南省（96,437 条）**、**河北省（91,789 条）**、**湖南省（85,163 条）**，合计 434,945 条官方专业选科要求，更多省份陆续上线中。
+> 面向全国高一学生与家长的免费新高考选科决策与就业分析工具（支持 3+1+2 并陆续覆盖 3+3 省份）。当前版本覆盖 6 个省份：**江苏省（79,753 条）**、**湖北省（81,803 条）**、**河南省（96,437 条）**、**河北省（91,789 条）**、**湖南省（85,163 条）**、**辽宁省（77,851 条）**，合计 512,796 条官方专业选科要求，更多省份陆续上线中。
 
 ## 核心功能
 
@@ -17,6 +17,7 @@
 - 河南专区（已上线）：河南高中选科、河南高一选科、郑州高中选科、河南省 3+1+2 选科与五等级赋分
 - 河北专区（已上线）：河北高中选科、河北高一选科、石家庄高中选科、河北省 3+1+2 选科与五等级赋分
 - 湖南专区（已上线）：湖南高中选科、湖南高一选科、长沙高中选科、湖南省 3+1+2 选科与五等级赋分
+- 辽宁专区（已上线）：辽宁高中选科、辽宁高一选科、沈阳高中选科、大连高中选科、辽宁省 3+1+2 选科与五等级赋分
 
 ## 独立专题与索引页面
 
@@ -76,6 +77,22 @@
 - `https://xuanke.visc.cn/hunan`：湖南省 3+1+2 选科分析（85,163 条在湘招生高校专业库）
 - `https://xuanke.visc.cn/hunan/fufenzhi`：湖南省高考等级赋分制详解
 - 湖南 12 种选科组合独立分析页：`https://xuanke.visc.cn/hunan/{wuhuasheng,wuhuadi,wuhuazheng,wushengdi,wushengzheng,wuzhengdi,shizhengdi,shishengdi,shishengzheng,shihuadi,shihuazheng,shihuasheng}`
+
+### 辽宁省专属页面
+- `https://xuanke.visc.cn/liaoning`：辽宁省 3+1+2 选科分析（77,851 条在辽选科要求，其中本科 48,044 条、高职专科 29,807 条）
+- `https://xuanke.visc.cn/liaoning/fufenzhi`：辽宁省高考等级赋分制详解
+- [物化生选科分析](https://xuanke.visc.cn/liaoning/wuhuasheng)
+- [物化地选科分析](https://xuanke.visc.cn/liaoning/wuhuadi)
+- [物化政选科分析](https://xuanke.visc.cn/liaoning/wuhuazheng)
+- [物生地选科分析](https://xuanke.visc.cn/liaoning/wushengdi)
+- [物生政选科分析](https://xuanke.visc.cn/liaoning/wushengzheng)
+- [物政地选科分析](https://xuanke.visc.cn/liaoning/wuzhengdi)
+- [史政地选科分析](https://xuanke.visc.cn/liaoning/shizhengdi)
+- [史生地选科分析](https://xuanke.visc.cn/liaoning/shishengdi)
+- [史生政选科分析](https://xuanke.visc.cn/liaoning/shishengzheng)
+- [史化地选科分析](https://xuanke.visc.cn/liaoning/shihuadi)
+- [史化政选科分析](https://xuanke.visc.cn/liaoning/shihuazheng)
+- [史化生选科分析](https://xuanke.visc.cn/liaoning/shihuasheng)
 
 ## 常见问题（FAQ）
 

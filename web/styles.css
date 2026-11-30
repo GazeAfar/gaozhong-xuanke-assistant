@@ -889,12 +889,7 @@ summary:focus:not(:focus-visible) {
   flex: 1;
 }
 
-/* Report Share Button & Share Modal */
-.report-mobile-share {
-  display: none;
-  margin-top: 12px;
-}
-
+/* Report Share Modal */
 .share-dialog {
   width: min(460px, calc(100vw - 24px));
   max-height: 90vh;
@@ -1088,6 +1083,12 @@ summary:focus:not(:focus-visible) {
 .macro-amber {
   background: var(--gold-soft);
   border-color: var(--gold-border);
+}
+
+.macro-local {
+  grid-column: 1 / -1;
+  background: var(--info-soft);
+  border-color: var(--info-border);
 }
 
 /* Subject Profile Grid (3x2 Balanced) */
@@ -2921,12 +2922,9 @@ summary:focus:not(:focus-visible) {
     display: none !important;
   }
 
-  .report-mobile-share {
-    display: block;
-  }
-
-  .report-mobile-share .btn {
-    width: 100%;
+  .report-header-top {
+    flex-direction: column;
+    gap: 12px;
   }
 
   .select-wrap {
@@ -3109,14 +3107,6 @@ summary:focus:not(:focus-visible) {
 
   .report-title {
     font-size: 21px;
-  }
-
-  .report-header-actions {
-    width: 100%;
-  }
-
-  .report-header-actions .btn {
-    flex: 1;
   }
 
   .exam-list-header {

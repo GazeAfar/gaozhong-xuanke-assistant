@@ -9,6 +9,9 @@ import { previewDatasetDiff } from '../scripts/preview-diff.mjs';
 import { importOfficialCsvText, parseOfficialRequirement } from '../scripts/import-official-csv.mjs';
 import { generateCombinations, matchOffering } from '../packages/rules-engine/dist/index.js';
 
+import { PROVINCE_REGISTRY } from '../server/provinces.mjs';
+import { PROVINCE_INDUSTRIES } from '../server/province-industries.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
@@ -161,6 +164,7 @@ for (const cfg of [
   { code: 'HA', name: '河南', file: 'ha-2027.json', ruleFile: 'ha-2027-rule.json', expectedCount: 96437, expectedExprs: 21 },
   { code: 'HE', name: '河北', file: 'he-2027.json', ruleFile: 'he-2027-rule.json', expectedCount: 91789, expectedExprs: 21 },
   { code: 'HN', name: '湖南', file: 'hn-2027.json', ruleFile: 'hn-2027-rule.json', expectedCount: 85163, expectedExprs: 20 },
+  { code: 'LN', name: '辽宁', file: 'ln-2027.json', ruleFile: 'ln-2027-rule.json', expectedCount: 77851, expectedExprs: 20, expectedLevels: { 本科: 48044, 专科: 29807 }, sourceIds: ['S07', 'S08'] },
 ]) {
   test(`正式${cfg.name} 2027 全量库（${cfg.file}）：全部 ${cfg.expectedExprs} 种表达式 × 12 组合真值与生产校验通过`, () => {
     const realPath = path.join(rootDir, 'data', 'normalized', cfg.file);
@@ -170,6 +174,16 @@ for (const cfg of [
     assert.equal(report.valid, true);
     assert.equal(report.stats.unknownCount, 0);
     assert.equal(bundle.offerings.length, cfg.expectedCount);
+    if (cfg.expectedLevels) {
+      const levelCounts = {};
+      for (const { level } of bundle.offerings) levelCounts[level] = (levelCounts[level] ?? 0) + 1;
+      assert.deepEqual(levelCounts, cfg.expectedLevels);
+      assert.deepEqual(bundle.dataset.sourceIds, cfg.sourceIds);
+      for (const raw of bundle.dataset.rawSources) {
+        assert.equal(raw.sha256, sources.find((source) => source.id === raw.sourceId).sha256);
+        assert.ok(fs.existsSync(path.join(rootDir, 'data', 'raw', raw.filename)));
+      }
+    }
 
     const rule = JSON.parse(
       fs.readFileSync(path.join(rootDir, 'data', 'normalized', cfg.ruleFile), 'utf8')
@@ -200,3 +214,40 @@ for (const cfg of [
     }
   });
 }
+
+
+test('六省产业路径逐条匹配对应省份本科目录和选科组合', () => {
+  for (const prov of PROVINCE_REGISTRY) {
+    const industries = PROVINCE_INDUSTRIES[prov.code];
+    assert.ok(industries?.length >= 3, prov.code);
+    for (const { source } of industries) assert.equal(new URL(source.url).protocol, 'https:');
+
+    const dir = path.join(rootDir, 'data', 'normalized');
+    const rule = JSON.parse(fs.readFileSync(path.join(dir, prov.ruleFile), 'utf8'));
+    const { offerings } = JSON.parse(fs.readFileSync(path.join(dir, prov.bundleFile), 'utf8'));
+    const { comboMajorStats } = JSON.parse(fs.readFileSync(path.join(dir, prov.statsFile), 'utf8'));
+    const key = (major, institution, requirement) => JSON.stringify([major, institution, requirement]);
+    const requiredKeys = new Set(Object.values(comboMajorStats).flatMap(({ localIndustryPaths = [] }) =>
+      localIndustryPaths.map(({ major, institution, requirement }) => key(major, institution, requirement))
+    ));
+    const examples = new Map();
+    for (const off of offerings) {
+      if (off.level !== '本科') continue;
+      const entryKey = key(off.majorName.trim(), off.institutionName, off.requirementRaw);
+      if (requiredKeys.has(entryKey)) examples.set(entryKey, off);
+    }
+    for (const combo of generateCombinations(rule)) {
+      const paths = comboMajorStats[combo.id].localIndustryPaths;
+      assert.ok(paths?.length >= 2 && paths.length <= industries.length, prov.code + ' ' + combo.id);
+      assert.equal(new Set(paths.map(({ industry }) => industry)).size, paths.length);
+      for (const { industry, major, job, institution, requirement } of paths) {
+        const configured = industries.find(({ name }) => name === industry);
+        assert.ok(configured?.pathways.some((entry) => entry.major === major && entry.job === job));
+        assert.equal(matchOffering(combo.subjects, examples.get(key(major, institution, requirement))), 'eligible',
+          prov.code + ' ' + combo.id + ' ' + major);
+      }
+    }
+    assert.notDeepEqual(comboMajorStats.P_CB.localIndustryPaths.map(({ major }) => major),
+      comboMajorStats.H_PG.localIndustryPaths.map(({ major }) => major));
+  }
+});

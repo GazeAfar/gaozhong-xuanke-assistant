@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCombinationMajorStats } from './advisor.mjs';
+import { PROVINCE_INDUSTRIES } from './province-industries.mjs';
 import { PROVINCE_REGISTRY, DEFAULT_PROVINCE_CODE, resolveProvince } from './provinces.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -64,7 +65,7 @@ export function createMemoryStore(options = {}) {
       defaultDatasetByProvince.set(prov.code, dataset);
       offeringsCountByDataset.set(dataset.id, offerings.length);
       bundlePathByDataset.set(dataset.id, bundlePath);
-      comboMajorStatsByProvince.set(prov.code, buildCombinationMajorStats(offerings));
+      comboMajorStatsByProvince.set(prov.code, buildCombinationMajorStats(offerings, PROVINCE_INDUSTRIES[prov.code]));
 
       defaultDatasetVersion = dataset.version;
       defaultDataYear = dataset.dataYear;

@@ -175,7 +175,7 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <link rel="icon" type="image/jpeg" href="/logo.jpg?v=2" />
-  <link rel="stylesheet" href="/styles.css?v=77" />
+  <link rel="stylesheet" href="/styles.css?v=80" />
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9LT3P6G"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -240,7 +240,6 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
       </nav>
 
       <div class="topbar-actions">
-        <button type="button" class="btn btn-secondary" id="btn-print-top" disabled>导出 PDF</button>
         <button
           type="button"
           class="nav-toggle portal-nav-toggle"
@@ -601,7 +600,7 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
     </div>
   </dialog>
 
-  <script src="/app.js?v=57"></script>
+  <script src="/app.js?v=60"></script>
   <script>
     (function () {
       var btn = document.getElementById('btn-portal-nav-toggle');

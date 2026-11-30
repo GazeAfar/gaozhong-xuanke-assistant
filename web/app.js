@@ -1099,7 +1099,7 @@ function renderReport(data) {
 
             <div class="reason-block ai-block">
               <h4><span class="sec-tag sec-tag-purple">原因 2</span> ${report.gradYear} 年就业预估</h4>
-              <p class="strategic-lead">${escapeHtml(career?.strategicSummary || '')}</p>
+              <p class="strategic-lead">${escapeHtml([career?.strategicSummary, career?.localIndustryAnalysis].filter(Boolean).join(''))}</p>
               ${careerTracksHtml}
               ${reusedNoteHtml}
             </div>
@@ -1290,14 +1290,11 @@ function renderReport(data) {
             <p class="hint">生成于 ${escapeHtml(generatedTime)} · 基于 ${report.examCount} 次考试记录</p>
             <p class="report-meta-line">${escapeHtml(provName)} ${escapeHtml(PROVINCE_CONFIG.mode)} · ${report.examYear}年高考（本科 ${report.gradYear} / 读研 ${report.masterGradYear} 毕业） · 涵盖 ${escapeHtml(offeringsStr)} 个${escapeHtml(provShortGeo)}高校专业</p>
           </div>
-          <div class="report-header-actions desktop-only no-print">
-            <button type="button" class="btn btn-secondary" id="btn-back-edit">← 修改成绩</button>
+          <div class="report-header-actions no-print">
+            <button type="button" class="btn btn-secondary desktop-only" id="btn-back-edit">← 修改成绩</button>
             <button type="button" class="btn btn-secondary" id="btn-share-report">分享报告</button>
             <button type="button" class="btn btn-primary" id="btn-print-inline">导出 PDF</button>
           </div>
-        </div>
-        <div class="report-mobile-share no-print">
-          <button type="button" class="btn btn-primary" id="btn-share-report-mobile">分享报告（生成长图 / 发给家人）</button>
         </div>
       </section>
 
@@ -1378,11 +1375,8 @@ function renderReport(data) {
     </section>
   `;
 
-  document.getElementById('btn-print-top').disabled = false;
-
   document.getElementById('btn-print-inline')?.addEventListener('click', handleExportPdf);
   document.getElementById('btn-share-report')?.addEventListener('click', openShareModal);
-  document.getElementById('btn-share-report-mobile')?.addEventListener('click', openShareModal);
   document.getElementById('btn-back-edit')?.addEventListener('click', () => switchView('section-input'));
   document.getElementById('btn-back-report')?.addEventListener('click', () => switchView('report-root'));
   const expandAllBtn = document.getElementById('btn-expand-all-recs');
@@ -1697,7 +1691,6 @@ function bindEvents() {
     state.exams = [createEmptyExam(0)];
     saveState();
     renderExams();
-    document.getElementById('btn-print-top').disabled = true;
     try {
       localStorage.removeItem(REPORT_STORAGE_KEY);
     } catch {
@@ -1784,7 +1777,6 @@ function bindEvents() {
   });
 
   document.getElementById('btn-generate').addEventListener('click', generateReport);
-  document.getElementById('btn-print-top').addEventListener('click', handleExportPdf);
 
   document.getElementById('btn-search-majors').addEventListener('click', () => searchMajors(false));
   document.getElementById('major-combo-filter').addEventListener('change', () => searchMajors(false));
