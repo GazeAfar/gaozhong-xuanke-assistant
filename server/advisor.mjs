@@ -19,6 +19,11 @@ export const ALL_SUBJECTS = [
   'GEOGRAPHY',
 ];
 
+export const ALL_SUBJECTS_WITH_TECH = [
+  ...ALL_SUBJECTS,
+  'TECHNOLOGY',
+];
+
 export const SUBJECT_LABELS = {
   PHYSICS: '物理',
   HISTORY: '历史',
@@ -26,22 +31,70 @@ export const SUBJECT_LABELS = {
   BIOLOGY: '生物学',
   POLITICS: '思想政治',
   GEOGRAPHY: '地理',
+  TECHNOLOGY: '技术',
 };
 
 export const COMBINATIONS = [
-  { id: 'P_CB', subjects: ['PHYSICS', 'CHEMISTRY', 'BIOLOGY'], displayName: '物理 · 化学 · 生物学', shortName: '物化生' },
-  { id: 'P_CP', subjects: ['PHYSICS', 'CHEMISTRY', 'POLITICS'], displayName: '物理 · 化学 · 思想政治', shortName: '物化政' },
-  { id: 'P_CG', subjects: ['PHYSICS', 'CHEMISTRY', 'GEOGRAPHY'], displayName: '物理 · 化学 · 地理', shortName: '物化地' },
-  { id: 'P_BP', subjects: ['PHYSICS', 'BIOLOGY', 'POLITICS'], displayName: '物理 · 生物学 · 思想政治', shortName: '物生政' },
-  { id: 'P_BG', subjects: ['PHYSICS', 'BIOLOGY', 'GEOGRAPHY'], displayName: '物理 · 生物学 · 地理', shortName: '物生地' },
-  { id: 'P_PG', subjects: ['PHYSICS', 'POLITICS', 'GEOGRAPHY'], displayName: '物理 · 思想政治 · 地理', shortName: '物政地' },
-  { id: 'H_CB', subjects: ['HISTORY', 'CHEMISTRY', 'BIOLOGY'], displayName: '历史 · 化学 · 生物学', shortName: '史化生' },
-  { id: 'H_CP', subjects: ['HISTORY', 'CHEMISTRY', 'POLITICS'], displayName: '历史 · 化学 · 思想政治', shortName: '史化政' },
-  { id: 'H_CG', subjects: ['HISTORY', 'CHEMISTRY', 'GEOGRAPHY'], displayName: '历史 · 化学 · 地理', shortName: '史化地' },
-  { id: 'H_BP', subjects: ['HISTORY', 'BIOLOGY', 'POLITICS'], displayName: '历史 · 生物学 · 思想政治', shortName: '史生政' },
-  { id: 'H_BG', subjects: ['HISTORY', 'BIOLOGY', 'GEOGRAPHY'], displayName: '历史 · 生物学 · 地理', shortName: '史生地' },
-  { id: 'H_PG', subjects: ['HISTORY', 'POLITICS', 'GEOGRAPHY'], displayName: '历史 · 思想政治 · 地理', shortName: '史政地' },
+  { id: 'P_CB', slug: 'wuhuasheng', subjects: ['PHYSICS', 'CHEMISTRY', 'BIOLOGY'], displayName: '物理 · 化学 · 生物学', shortName: '物化生' },
+  { id: 'P_CP', slug: 'wuhuazheng', subjects: ['PHYSICS', 'CHEMISTRY', 'POLITICS'], displayName: '物理 · 化学 · 思想政治', shortName: '物化政' },
+  { id: 'P_CG', slug: 'wuhuadi', subjects: ['PHYSICS', 'CHEMISTRY', 'GEOGRAPHY'], displayName: '物理 · 化学 · 地理', shortName: '物化地' },
+  { id: 'P_BP', slug: 'wushengzheng', subjects: ['PHYSICS', 'BIOLOGY', 'POLITICS'], displayName: '物理 · 生物学 · 思想政治', shortName: '物生政' },
+  { id: 'P_BG', slug: 'wushengdi', subjects: ['PHYSICS', 'BIOLOGY', 'GEOGRAPHY'], displayName: '物理 · 生物学 · 地理', shortName: '物生地' },
+  { id: 'P_PG', slug: 'wuzhengdi', subjects: ['PHYSICS', 'POLITICS', 'GEOGRAPHY'], displayName: '物理 · 思想政治 · 地理', shortName: '物政地' },
+  { id: 'H_CB', slug: 'shihuasheng', subjects: ['HISTORY', 'CHEMISTRY', 'BIOLOGY'], displayName: '历史 · 化学 · 生物学', shortName: '史化生' },
+  { id: 'H_CP', slug: 'shihuazheng', subjects: ['HISTORY', 'CHEMISTRY', 'POLITICS'], displayName: '历史 · 化学 · 思想政治', shortName: '史化政' },
+  { id: 'H_CG', slug: 'shihuadi', subjects: ['HISTORY', 'CHEMISTRY', 'GEOGRAPHY'], displayName: '历史 · 化学 · 地理', shortName: '史化地' },
+  { id: 'H_BP', slug: 'shishengzheng', subjects: ['HISTORY', 'BIOLOGY', 'POLITICS'], displayName: '历史 · 生物学 · 思想政治', shortName: '史生政' },
+  { id: 'H_BG', slug: 'shishengdi', subjects: ['HISTORY', 'BIOLOGY', 'GEOGRAPHY'], displayName: '历史 · 生物学 · 地理', shortName: '史生地' },
+  { id: 'H_PG', slug: 'shizhengdi', subjects: ['HISTORY', 'POLITICS', 'GEOGRAPHY'], displayName: '历史 · 思想政治 · 地理', shortName: '史政地' },
 ];
+
+export const EXTRA_33_COMBINATIONS = [
+  { id: 'PH_C', slug: 'wushihua', subjects: ['PHYSICS', 'HISTORY', 'CHEMISTRY'], displayName: '物理 · 历史 · 化学', shortName: '物史化' },
+  { id: 'PH_B', slug: 'wushisheng', subjects: ['PHYSICS', 'HISTORY', 'BIOLOGY'], displayName: '物理 · 历史 · 生物学', shortName: '物史生' },
+  { id: 'PH_P', slug: 'wushizheng', subjects: ['PHYSICS', 'HISTORY', 'POLITICS'], displayName: '物理 · 历史 · 思想政治', shortName: '物史政' },
+  { id: 'PH_G', slug: 'wushidi', subjects: ['PHYSICS', 'HISTORY', 'GEOGRAPHY'], displayName: '物理 · 历史 · 地理', shortName: '物史地' },
+  { id: 'E_CBP', slug: 'huashengzheng', subjects: ['CHEMISTRY', 'BIOLOGY', 'POLITICS'], displayName: '化学 · 生物学 · 思想政治', shortName: '化生政' },
+  { id: 'E_CBG', slug: 'huashengdi', subjects: ['CHEMISTRY', 'BIOLOGY', 'GEOGRAPHY'], displayName: '化学 · 生物学 · 地理', shortName: '化生地' },
+  { id: 'E_CPG', slug: 'huazhengdi', subjects: ['CHEMISTRY', 'POLITICS', 'GEOGRAPHY'], displayName: '化学 · 思想政治 · 地理', shortName: '化政地' },
+  { id: 'E_BPG', slug: 'shengzhengdi', subjects: ['BIOLOGY', 'POLITICS', 'GEOGRAPHY'], displayName: '生物学 · 思想政治 · 地理', shortName: '生政地' },
+  { id: 'P_CT', slug: 'wuhuaji', subjects: ['PHYSICS', 'CHEMISTRY', 'TECHNOLOGY'], displayName: '物理 · 化学 · 技术', shortName: '物化技' },
+  { id: 'P_BT', slug: 'wushengji', subjects: ['PHYSICS', 'BIOLOGY', 'TECHNOLOGY'], displayName: '物理 · 生物学 · 技术', shortName: '物生技' },
+  { id: 'P_PT', slug: 'wuzhengji', subjects: ['PHYSICS', 'POLITICS', 'TECHNOLOGY'], displayName: '物理 · 思想政治 · 技术', shortName: '物政技' },
+  { id: 'P_GT', slug: 'wudiji', subjects: ['PHYSICS', 'GEOGRAPHY', 'TECHNOLOGY'], displayName: '物理 · 地理 · 技术', shortName: '物地技' },
+  { id: 'PH_T', slug: 'wushiji', subjects: ['PHYSICS', 'HISTORY', 'TECHNOLOGY'], displayName: '物理 · 历史 · 技术', shortName: '物史技' },
+  { id: 'H_CT', slug: 'shihuaji', subjects: ['HISTORY', 'CHEMISTRY', 'TECHNOLOGY'], displayName: '历史 · 化学 · 技术', shortName: '史化技' },
+  { id: 'H_BT', slug: 'shishengji', subjects: ['HISTORY', 'BIOLOGY', 'TECHNOLOGY'], displayName: '历史 · 生物学 · 技术', shortName: '史生技' },
+  { id: 'H_PT', slug: 'shizhengji', subjects: ['HISTORY', 'POLITICS', 'TECHNOLOGY'], displayName: '历史 · 思想政治 · 技术', shortName: '史政技' },
+  { id: 'H_GT', slug: 'shidiji', subjects: ['HISTORY', 'GEOGRAPHY', 'TECHNOLOGY'], displayName: '历史 · 地理 · 技术', shortName: '史地技' },
+  { id: 'E_CBT', slug: 'huashengji', subjects: ['CHEMISTRY', 'BIOLOGY', 'TECHNOLOGY'], displayName: '化学 · 生物学 · 技术', shortName: '化生技' },
+  { id: 'E_CPT', slug: 'huazhengji', subjects: ['CHEMISTRY', 'POLITICS', 'TECHNOLOGY'], displayName: '化学 · 思想政治 · 技术', shortName: '化政技' },
+  { id: 'E_CGT', slug: 'huadiji', subjects: ['CHEMISTRY', 'GEOGRAPHY', 'TECHNOLOGY'], displayName: '化学 · 地理 · 技术', shortName: '化地技' },
+  { id: 'E_BPT', slug: 'shengzhengji', subjects: ['BIOLOGY', 'POLITICS', 'TECHNOLOGY'], displayName: '生物学 · 思想政治 · 技术', shortName: '生政技' },
+  { id: 'E_BGT', slug: 'shengdiji', subjects: ['BIOLOGY', 'GEOGRAPHY', 'TECHNOLOGY'], displayName: '生物学 · 地理 · 技术', shortName: '生地技' },
+  { id: 'E_PGT', slug: 'zhengdiji', subjects: ['POLITICS', 'GEOGRAPHY', 'TECHNOLOGY'], displayName: '思想政治 · 地理 · 技术', shortName: '政地技' },
+];
+
+export const ALL_COMBINATIONS = [...COMBINATIONS, ...EXTRA_33_COMBINATIONS];
+
+export function getSubjectsForProvince(provinceMeta) {
+  if (Array.isArray(provinceMeta?.subjects) && provinceMeta.subjects.length > 0) {
+    return provinceMeta.subjects;
+  }
+  return ALL_SUBJECTS;
+}
+
+export function getCombinationsForProvince(provinceMeta) {
+  if (provinceMeta?.mode === '3+3') {
+    const allowed = new Set(getSubjectsForProvince(provinceMeta));
+    return ALL_COMBINATIONS.filter((c) => c.subjects.every((s) => allowed.has(s)));
+  }
+  return COMBINATIONS;
+}
+
+export function findCombinationById(combinationId) {
+  return ALL_COMBINATIONS.find((c) => c.id === combinationId) || null;
+}
 
 // 核心代表性专业方向（用于从 79,753 条官方库中真实统计各方向可报院校条数）
 const MAJOR_TRACKS = [
@@ -77,8 +130,9 @@ function matchOfferingForSubjects(subjectSet, offering) {
  * 预计算 12 种组合在江苏 2027 官方全量库（79,753 条）上的真实可报覆盖统计。
  * 启动时计算一次并缓存（耗时 < 150ms），后续请求 0ms 读取。
  */
-export function buildCombinationMajorStats(allOfferings, industries = []) {
+export function buildCombinationMajorStats(allOfferings, industries = [], provinceMeta = null) {
   const result = {};
+  const provCombos = getCombinationsForProvince(provinceMeta);
   const industryCandidates = new Map(
     industries.flatMap(({ pathways }) => pathways.map(({ major }) => [major, []]))
   );
@@ -96,7 +150,7 @@ export function buildCombinationMajorStats(allOfferings, industries = []) {
     }
   }
 
-  for (const combo of COMBINATIONS) {
+  for (const combo of provCombos) {
     const subjectSet = new Set(combo.subjects);
     let eligibleAll = 0;
     let eligibleUndergrad = 0;
@@ -336,20 +390,22 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
   const mathP = coreProfiles.find((p) => p.code === 'MATH');
   const engP = coreProfiles.find((p) => p.code === 'ENGLISH');
   const chnP = coreProfiles.find((p) => p.code === 'CHINESE');
+  const describeCoreScore = (profile) =>
+    `${profile.scoreHistory.length >= 2 ? '加权均分' : '本次成绩'} ${profile.avgScore}/${profile.fullScore}`;
 
   if (mathP?.avgScore !== null && mathP.avgScore >= 112) {
     coreInsights.push(
-      `数学基础扎实（加权均分 ${mathP.avgScore}/150），对选择「物理」及未来大学理工、计算机、人工智能、量化金融等强数理专业有明显支撑。`
+      `数学基础扎实（${describeCoreScore(mathP)}），对选择「物理」及未来大学理工、计算机、人工智能、量化金融等强数理专业有明显支撑。`
     );
   } else if (mathP?.avgScore !== null && mathP.avgScore < 95) {
     coreInsights.push(
-      `数学目前尚有提升空间（加权均分 ${mathP.avgScore}/150），如选偏重计算推导的物理+化学路线，建议同步夯实高中数学基础。`
+      `数学目前尚有提升空间（${describeCoreScore(mathP)}），如选偏重计算推导的物理+化学路线，建议同步夯实高中数学基础。`
     );
   }
 
   if (engP?.avgScore !== null && engP.avgScore >= 115) {
     coreInsights.push(
-      `英语优势突出（加权均分 ${engP.avgScore}/150${engP.latestRank ? `，单科第 ${engP.latestRank} 名` : ''}），无论走理工科（AI前沿/国际工程）还是经管法学（企业出海/涉外法治/中外合作项目）都是重要加分项。`
+      `英语优势突出（${describeCoreScore(engP)}${engP.latestRank ? `，单科第 ${engP.latestRank} 名` : ''}），无论走理工科（AI前沿/国际工程）还是经管法学（企业出海/涉外法治/中外合作项目）都是重要加分项。`
     );
   }
 
@@ -359,7 +415,7 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
     );
   } else if (chnP?.avgScore !== null && chnP.avgScore >= 112) {
     coreInsights.push(
-      `语文功底稳健（加权均分 ${chnP.avgScore}/150），对人文社科、法学及公共管理类专业的长期学习较有优势。`
+      `语文功底稳健（${describeCoreScore(chnP)}），对人文社科、法学及公共管理类专业的长期学习较有优势。`
     );
   }
 
@@ -484,11 +540,13 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
     trend: totalTrend,
   };
 
-  // 2. 逐科聚合多次考试六门选考科目数据（越近的考试权重略高：1.0 -> 1.15 -> 1.3）
+  // 2. 逐科聚合多次考试选考科目数据（越近的考试权重略高：1.0 -> 1.15 -> 1.3）
+  const provSubjects = getSubjectsForProvince(provinceMeta);
+  const provCombos = getCombinationsForProvince(provinceMeta);
   const subjectProfiles = {};
   const knownSubjects = [];
 
-  for (const subj of ALL_SUBJECTS) {
+  for (const subj of provSubjects) {
     const scorePoints = [];
     const classPctPoints = [];
     const gradePctPoints = [];
@@ -640,8 +698,8 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
     throw new Error('至少需要录入 3 门及以上选考科目的成绩或排名才能生成选科建议');
   }
 
-  // 评估全部 12 种江苏 3+1+2 组合
-  const evaluated = COMBINATIONS.map((combo) => {
+  // 评估本省全部合法选科组合（3+1+2 为 12 组，3+3 为 20/35 组）
+  const evaluated = provCombos.map((combo) => {
     const profiles = combo.subjects.map((s) => subjectProfiles[s]);
     const missing = profiles.filter((p) => !p.hasData).map((p) => p.name);
     const majorStats = comboMajorStats[combo.id];
@@ -668,7 +726,7 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
         if (p.scoreHistory && p.scoreHistory.length >= 2) {
           parts.push(`加权均分 ${p.avgScore}（历次 ${p.scoreHistory.map((h) => h.score).join(' → ')}）`);
         } else {
-          parts.push(`成绩 ${p.avgScore}`);
+          parts.push(`本次成绩 ${p.avgScore}`);
         }
       }
       if (p.gradeRankCount >= 2 && p.avgGradeTopPct !== null) {
@@ -721,11 +779,12 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
       `目标为 ${examYear} 年${provName}高考，当前专业选科覆盖统计参考${authorityName} 2027 年官方汇总表（${offeringsLabel}），最终以 ${examYear} 年当年公布为准。`
     );
   }
-  const hasGradeRank = ALL_SUBJECTS.some((s) => subjectProfiles[s].avgGradeTopPct !== null);
-  const hasClassRank = ALL_SUBJECTS.some((s) => subjectProfiles[s].avgClassTopPct !== null);
+  const hasGradeRank = provSubjects.some((s) => subjectProfiles[s].avgGradeTopPct !== null);
+  const hasClassRank = provSubjects.some((s) => subjectProfiles[s].avgClassTopPct !== null);
+  const is33 = provinceMeta?.mode === '3+3';
   if (!hasGradeRank && !hasClassRank) {
     warnings.push(
-      `本次尚未录入「班级/年级人数 + 对应排名」，系统仅按原始分估算；由于${provName}再选科目采用等级赋分，建议后续补充班级排名或年级排名以获得更贴近赋分规则的判断。`
+      `本次尚未录入「班级/年级人数 + 对应排名」，系统仅按原始分估算；由于${provName}${is33 ? '全部选考科目均' : '再选科目'}采用等级赋分，建议后续补充班级排名或年级排名以获得更贴近赋分规则的判断。`
     );
   } else if (!hasGradeRank && hasClassRank) {
     warnings.push(
@@ -748,7 +807,7 @@ export function evaluateExamsForProvince(payload, comboMajorStats, provinceMeta 
     coreTotalAvg,
     coreInsights,
     examTotalProfile,
-    subjectProfiles: ALL_SUBJECTS.map((s) => subjectProfiles[s]),
+    subjectProfiles: provSubjects.map((s) => subjectProfiles[s]),
     recommendations,
     allCombinations: [...ranked, ...incomplete],
     warnings,

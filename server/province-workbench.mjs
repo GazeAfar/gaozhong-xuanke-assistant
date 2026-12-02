@@ -1,8 +1,13 @@
 import { PROVINCE_REGISTRY } from './provinces.mjs';
-import { COMBO_SEO_META } from './seo-pages.mjs';
-import { COMBINATIONS } from './advisor.mjs';
+import { getComboSeoMetaForProvince } from './seo-pages.mjs';
+import {
+  ALL_COMBINATIONS,
+  SUBJECT_LABELS,
+  getSubjectsForProvince,
+  getCombinationsForProvince,
+} from './advisor.mjs';
 
-const COMBINATION_NAME_BY_ID = new Map(COMBINATIONS.map((c) => [c.id, c.displayName]));
+const COMBINATION_NAME_BY_ID = new Map(ALL_COMBINATIONS.map((c) => [c.id, c.displayName]));
 const DEFAULT_SITE_ORIGIN = 'https://xuanke.visc.cn';
 
 function safeJsonForScript(obj) {
@@ -76,7 +81,14 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
     .map((g, i) => `<td>${i === 0 ? `<strong>${escapeHtml(g.scoreRange)}</strong>` : escapeHtml(g.scoreRange)}</td>`)
     .join('\n                    ');
 
-  const comboLinksHtml = COMBO_SEO_META.map((m) => {
+  const is33 = mode === '3+3';
+  const provSubjects = getSubjectsForProvince(provinceMeta);
+  const provCombos = getCombinationsForProvince(provinceMeta);
+  const provComboMeta = getComboSeoMetaForProvince(provinceMeta);
+  const comboCount = provCombos.length;
+  const gradeSystemName = provinceMeta.gradeSystemName || '五等级赋分制';
+
+  const comboLinksHtml = provComboMeta.map((m) => {
     const disp = COMBINATION_NAME_BY_ID.get(m.id) || m.shortName;
     return `<a href="/${escapeHtml(slug)}/${escapeHtml(m.slug)}" class="combo-link-card"><strong>${escapeHtml(m.shortName)}</strong><span>${escapeHtml(disp)}</span></a>`;
   }).join('\n            ');
@@ -112,7 +124,7 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
           },
           {
             '@type': 'Question',
-            name: `${name}高中选科（${name}高一选科）12种组合中哪些专业覆盖率最高？`,
+            name: `${name}高中选科（${name}高一选科）${comboCount}种组合中哪些专业覆盖率最高？`,
             acceptedAnswer: {
               '@type': 'Answer',
               text: `根据${fullName}公布的 ${offeringsStr} 条${shortGeo}招生高校专业选科要求，物理+化学+生物、物理+化学+地理、物理+化学+政治三种物理+化学组合的本科专业覆盖率均在95%以上，可报考绝大多数理工农医和文商科专业。`,
@@ -145,6 +157,8 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
     qrPath: provinceMeta.qrPath,
     storagePrefix: provinceMeta.storagePrefix,
     siteOrigin: origin,
+    subjects: provSubjects.map((code) => ({ code, name: SUBJECT_LABELS[code] || code })),
+    combinations: provCombos.map((c) => ({ id: c.id, displayName: c.displayName, shortName: c.shortName, slug: c.slug })),
     provinces: PROVINCE_REGISTRY.map((p) => ({
       code: p.code,
       slug: p.slug,
@@ -175,7 +189,7 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <link rel="icon" type="image/jpeg" href="/logo.jpg?v=2" />
-  <link rel="stylesheet" href="/styles.css?v=80" />
+  <link rel="stylesheet" href="/styles.css?v=81" />
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9LT3P6G"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -340,17 +354,29 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
         <div class="policy-grid">
           <div class="policy-card policy-card-main">
             <h3>${escapeHtml(fullName)} ${escapeHtml(mode)} 怎么算总分（满分 750 分）</h3>
-            <ul class="policy-list">
+            ${
+              is33
+                ? `<ul class="policy-list">
+              <li><strong>「3」语数外（450 分 · 考多少算多少）</strong>：语文 150、数学 150、外语 150，直接按卷面原始分计入高考总分。</li>
+              <li><strong>「3」选考科目（300 分 · 全部按全省排名赋分）</strong>：从<strong>${provSubjects.length === 7 ? '物/化/生/政/史/地/技术 7 门' : '物/化/生/政/史/地 6 门'}</strong>中任选 3 门（共 <strong>${comboCount} 种</strong>组合），不区分首选与再选，全部按全省选考同科目考生排名折算赋分。</li>
+              <li><strong>合并划线投档</strong>：不分物理类/历史类，按高校专业选考科目要求直接投档录取。</li>
+            </ul>`
+                : `<ul class="policy-list">
               <li><strong>「3」语数外（450 分 · 考多少算多少）</strong>：语文 150、数学 150、外语 150，直接按卷面原始分计入高考总分。</li>
               <li><strong>「1」物理或历史（100 分 · 考多少算多少）</strong>：物理和历史 2 选 1，也按卷面原始分计入，并分别划定「物理类」和「历史类」分数线。</li>
               <li><strong>「2」化/生/政/地 4 选 2（200 分 · 按全省排名赋分）</strong>：这两门不直接算卷面分，而是把全省选同一科的孩子从高到低排队后，按排名比例折算成 30~100 分。</li>
-            </ul>
+            </ul>`
+            }
           </div>
 
           <div class="policy-card">
-            <h3>${escapeHtml(name)}「五等级赋分制」是怎么算的？</h3>
+            <h3>${escapeHtml(name)}「${escapeHtml(gradeSystemName)}」是怎么算的？</h3>
             <p class="policy-desc">
-              因为不同科目试卷难易不一样，${escapeHtml(name)}把每门再选科目的全省成绩分成 <strong>A / B / C / D / E 五个等级</strong>，再按等比例公式换算成最终高考分：
+              ${
+                is33
+                  ? escapeHtml(provinceMeta.gradeTableNote || `${name}将每门选考科目的全省成绩按位次划分等级并折算赋分：`)
+                  : `因为不同科目试卷难易不一样，${escapeHtml(name)}把每门再选科目的全省成绩分成 <strong>A / B / C / D / E 五个等级</strong>，再按等比例公式换算成最终高考分：`
+              }
             </p>
             <div class="table-wrap" style="margin-top:10px;">
               <table class="data-table grade-table">
@@ -373,13 +399,13 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
               </table>
             </div>
             <p class="hint" style="margin-top:10px;">
-              <strong>举个例子：</strong>假如化学卷子很难，孩子只考了 76 分，但全省大家都考得不高，孩子排在全省前 12%（进入 A 等级），最终赋分后反而能拿到 <strong>88 分</strong>左右。所以<strong>填写「班级排名 / 年级排名」比只填分数更准</strong>。
+              <strong>举个例子：</strong>假如某科卷子很难，孩子卷面分不高，但全省大家普遍考得不高、孩子排在全省前列，最终赋分后依然能拿到高分。所以<strong>填写「班级排名 / 年级排名」比只填分数更准</strong>。
             </p>
           </div>
         </div>
 
         <div class="combo-links-block">
-          <h3>${escapeHtml(name)} 12 种选科组合专业覆盖率详情</h3>
+          <h3>${escapeHtml(name)} ${comboCount} 种选科组合专业覆盖率详情</h3>
           <p class="hint" style="margin-bottom:12px;">点击任意组合，直接查看该组合在${escapeHtml(name)}可报考的本科/专科专业大类、代表专业与受限方向：</p>
           <div class="combo-links-grid">
             ${comboLinksHtml}
@@ -390,8 +416,8 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
           <h3>${escapeHtml(name)}高一选科常见问题</h3>
           <div class="faq-list">
             <details class="faq-item" open>
-              <summary>${escapeHtml(name)} 12 种选科组合里，哪些能报的大学专业最多？</summary>
-              <p>根据${escapeHtml(fullName)}公布的 ${escapeHtml(offeringsStr)} 条${escapeHtml(shortGeo)}招生高校专业选科要求，<strong>物化生、物化地、物化政</strong>三种「物理+化学」组合能报的本科专业都在 <strong>95% 以上</strong>，主流理工、医学和经管专业几乎都不受限制。</p>
+              <summary>${escapeHtml(name)} ${comboCount} 种选科组合里，哪些能报的大学专业最多？</summary>
+              <p>根据${escapeHtml(fullName)}公布的 ${escapeHtml(offeringsStr)} 条${escapeHtml(shortGeo)}招生高校专业选科要求，含<strong>「物理 + 化学」</strong>的组合（如物化生、物化地、物化政${provSubjects.includes('TECHNOLOGY') ? '、物化技' : ''}）能报的本科专业都在 <strong>95% 以上</strong>，主流理工、医学和经管专业几乎都不受限制。</p>
             </details>
             <details class="faq-item">
               <summary>为什么建议多填几次月考或期中期末成绩？</summary>
@@ -600,7 +626,7 @@ export function renderProvinceWorkbenchPage(provinceMeta, store, siteOrigin = DE
     </div>
   </dialog>
 
-  <script src="/app.js?v=60"></script>
+  <script src="/app.js?v=62"></script>
   <script>
     (function () {
       var btn = document.getElementById('btn-portal-nav-toggle');

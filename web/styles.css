@@ -3109,6 +3109,14 @@ summary:focus:not(:focus-visible) {
     font-size: 21px;
   }
 
+  .report-header-actions {
+    width: 100%;
+  }
+
+  .report-header-actions .btn {
+    flex: 1;
+  }
+
   .exam-list-header {
     flex-direction: column;
     align-items: stretch;

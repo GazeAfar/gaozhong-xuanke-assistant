@@ -65,7 +65,7 @@ export function createMemoryStore(options = {}) {
       defaultDatasetByProvince.set(prov.code, dataset);
       offeringsCountByDataset.set(dataset.id, offerings.length);
       bundlePathByDataset.set(dataset.id, bundlePath);
-      comboMajorStatsByProvince.set(prov.code, buildCombinationMajorStats(offerings, PROVINCE_INDUSTRIES[prov.code]));
+      comboMajorStatsByProvince.set(prov.code, buildCombinationMajorStats(offerings, PROVINCE_INDUSTRIES[prov.code], prov));
 
       defaultDatasetVersion = dataset.version;
       defaultDataYear = dataset.dataYear;

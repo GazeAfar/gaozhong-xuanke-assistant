@@ -1,4 +1,4 @@
-import { COMBINATIONS } from './advisor.mjs';
+import { ALL_COMBINATIONS, getCombinationsForProvince } from './advisor.mjs';
 import { PROVINCE_REGISTRY, getProvinceBySlug } from './provinces.mjs';
 
 export const COMBO_SEO_META = [
@@ -16,9 +16,50 @@ export const COMBO_SEO_META = [
   { id: 'H_CB', slug: 'shihuasheng', shortName: '史化生', shortNameAlt: '历化生', tag: '历史 + 化生' },
 ];
 
-const COMBO_BY_SLUG = new Map(COMBO_SEO_META.map((m) => [m.slug, m]));
-const COMBO_BY_ID = new Map(COMBO_SEO_META.map((m) => [m.id, m]));
-const COMBINATION_NAME_BY_ID = new Map(COMBINATIONS.map((c) => [c.id, c.displayName]));
+const EXTRA_33_SEO_TAGS = {
+  PH_C: '3+3 专属 · 物化兼顾历史',
+  PH_B: '3+3 专属 · 物理历史生物',
+  PH_P: '3+3 专属 · 物理历史政治',
+  PH_G: '3+3 专属 · 物理历史地理',
+  E_CBP: '3+3 专属 · 生化政组合',
+  E_CBG: '3+3 专属 · 化生地组合',
+  E_CPG: '3+3 专属 · 化政地组合',
+  E_BPG: '3+3 专属 · 生政地组合',
+  P_CT: '浙江特色 · 物化技理工强档',
+  P_BT: '浙江特色 · 物理生物技术',
+  P_PT: '浙江特色 · 物理政治技术',
+  P_GT: '浙江特色 · 物理地理技术',
+  PH_T: '浙江特色 · 物理历史技术',
+  H_CT: '浙江特色 · 历史化学技术',
+  H_BT: '浙江特色 · 历史生物技术',
+  H_PT: '浙江特色 · 历史政治技术',
+  H_GT: '浙江特色 · 历史地理技术',
+  E_CBT: '浙江特色 · 化生技组合',
+  E_CPT: '浙江特色 · 化政技组合',
+  E_CGT: '浙江特色 · 化地技组合',
+  E_BPT: '浙江特色 · 生政技组合',
+  E_BGT: '浙江特色 · 生地技组合',
+  E_PGT: '浙江特色 · 政地技组合',
+};
+
+const COMBO_SEO_BY_ID = new Map(COMBO_SEO_META.map((m) => [m.id, m]));
+export const ALL_COMBO_SEO_META = ALL_COMBINATIONS.map((c) => {
+  const existing = COMBO_SEO_BY_ID.get(c.id);
+  if (existing) return existing;
+  return {
+    id: c.id,
+    slug: c.slug,
+    shortName: c.shortName,
+    tag: EXTRA_33_SEO_TAGS[c.id] || '3+3 选科组合',
+  };
+});
+
+export function getComboSeoMetaForProvince(provinceMeta) {
+  const allowedIds = new Set(getCombinationsForProvince(provinceMeta).map((c) => c.id));
+  return ALL_COMBO_SEO_META.filter((m) => allowedIds.has(m.id));
+}
+
+const COMBINATION_NAME_BY_ID = new Map(ALL_COMBINATIONS.map((c) => [c.id, c.displayName]));
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -165,7 +206,7 @@ function renderLayout({
   <meta property="og:image" content="${escapeHtml(origin)}/logo.jpg?v=2" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/jpeg" href="/logo.jpg?v=2" />
-  <link rel="stylesheet" href="/styles.css?v=71" />
+  <link rel="stylesheet" href="/styles.css?v=81" />
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K9LT3P6G"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -366,16 +407,31 @@ function renderJiangsuHubPage(store) {
 
 function renderProvinceFufenzhiPage(provinceMeta, store) {
   const { slug, name, fullName, mode, grades } = provinceMeta;
+  const is33 = mode === '3+3';
+  const gradeSystemName = provinceMeta.gradeSystemName || '五等级赋分制';
+  const gradeTableNote = provinceMeta.gradeTableNote || 'A / B / C / D / E 五个等级，按 100~30 分区间等比例转换';
   const dsStats = store.getStats(provinceMeta.code);
-  const title = `${fullName}高考等级赋分制详解（${mode}五等级比例、换算公式与实例）- 高中选科助手`;
-  const description = `专为${name}高一学生与家长整理的${fullName} ${mode} 等级赋分制详解：完整介绍化学、生物、政治、地理五等级（A/B/C/D/E）比例、100~30 分赋分区间、等比例转换计算公式及真题举例。`;
-  const keywords = `${name}等级赋分制,${name}赋分制怎么算,${name}3+1+2赋分对照表,${name}高考赋分公式,${name}高一选科`;
+  const title = `${fullName}高考等级赋分制详解（${mode}${gradeSystemName}比例与换算规则）- 高中选科助手`;
+  const description = `专为${name}高一学生与家长整理的${fullName} ${mode} ${gradeSystemName}详解：完整介绍选考科目赋分比例、赋分区间、转换原则及高一选科参考建议。`;
+  const keywords = `${name}等级赋分制,${name}赋分制怎么算,${name}${mode}赋分对照表,${name}高考赋分公式,${name}高一选科`;
 
-  const gradeHead = grades.map((g) => `<th>${escapeHtml(g.grade)} 等级</th>`).join('');
+  const gradeHead = grades.map((g) => `<th>${escapeHtml(g.grade)}</th>`).join('');
   const gradeRank = grades.map((g) => `<td>${escapeHtml(g.rankRange)}</td>`).join('');
   const gradeScore = grades
     .map((g, i) => `<td>${i === 0 ? `<strong>${escapeHtml(g.scoreRange)}</strong>` : escapeHtml(g.scoreRange)}</td>`)
     .join('');
+
+  const subjectScopeHtml = is33
+    ? `
+        <ul class="policy-list">
+          <li><strong>不赋分（450 分 · 考多少算多少）</strong>：语文（150）、数学（150）、外语（150）全部直接按卷面原始分计入高考总分。</li>
+          <li><strong>全部赋分（300 分 · 按全省排名折算）</strong>：${provinceMeta.subjects?.length === 7 ? '物理、化学、生物学、思想政治、历史、地理、技术 7 门中任选 3 门' : '物理、化学、生物学、思想政治、历史、地理 6 门中任选 3 门'}（每门满分 100 分），全部按全省选考同一科目的考生位次实行<strong>${escapeHtml(gradeSystemName)}</strong>。</li>
+        </ul>`
+    : `
+        <ul class="policy-list">
+          <li><strong>不赋分（550 分 · 考多少算多少）</strong>：语文（150）、数学（150）、外语（150）以及首选科目「物理」或「历史」（100），全部直接按卷面原始分计入总分。</li>
+          <li><strong>必须赋分（200 分 · 按全省排名折算）</strong>：在<strong>化学、生物学、思想政治、地理</strong> 4 门中选考的 2 门（每门满分 100 分），不按卷面分直接相加，而是按全省选考同一科目的考生排名进行五等级赋分。</li>
+        </ul>`;
 
   const bodyHtml = `
     <article class="doc-sheet report-doc">
@@ -384,7 +440,7 @@ function renderProvinceFufenzhiPage(provinceMeta, store) {
           <div>
             <p class="hint" style="margin-bottom:6px;"><a href="/" style="color:var(--muted);text-decoration:none;">首页</a> / <a href="/${escapeHtml(slug)}" style="color:var(--muted);text-decoration:none;">${escapeHtml(name)}选科分析</a> / ${escapeHtml(name)}等级赋分制详解</p>
             <h2 class="report-title">${escapeHtml(fullName)}高考「等级赋分制」详解与换算实例</h2>
-            <p class="hint">面向${escapeHtml(name)}高一学生与家长的大白话指南 · 搞懂化学、生物、政治、地理最终得分怎么来</p>
+            <p class="hint">面向${escapeHtml(name)}高一学生与家长的大白话指南 · 搞懂${escapeHtml(name)} ${escapeHtml(mode)} ${escapeHtml(gradeSystemName)}</p>
           </div>
           <a href="/${escapeHtml(slug)}" class="btn btn-primary" style="text-decoration:none;">去${escapeHtml(name)}选科分析测算 →</a>
         </div>
@@ -392,14 +448,12 @@ function renderProvinceFufenzhiPage(provinceMeta, store) {
 
       <section class="doc-section">
         <h3 class="doc-h3">一、${escapeHtml(name)}高考 750 分里，哪些科目要赋分？</h3>
-        <ul class="policy-list">
-          <li><strong>不赋分（550 分 · 考多少算多少）</strong>：语文（150）、数学（150）、外语（150）以及首选科目「物理」或「历史」（100），全部直接按卷面原始分计入总分。</li>
-          <li><strong>必须赋分（200 分 · 按全省排名折算）</strong>：在<strong>化学、生物学、思想政治、地理</strong> 4 门中选考的 2 门（每门满分 100 分），不按卷面分直接相加，而是按全省选考同一科目的考生排名进行五等级赋分。</li>
-        </ul>
+        ${subjectScopeHtml}
       </section>
 
       <section class="doc-section">
-        <h3 class="doc-h3">二、${escapeHtml(fullName)}五等级人数比例与赋分区间表</h3>
+        <h3 class="doc-h3">二、${escapeHtml(fullName)}${escapeHtml(gradeSystemName)}人数比例与赋分区间表</h3>
+        <p class="policy-desc" style="margin-bottom:10px;">${escapeHtml(gradeTableNote)}</p>
         <div class="table-wrap">
           <table class="data-table grade-table">
             <thead>
@@ -647,7 +701,7 @@ function renderComboDetailPage(store, provinceMeta, meta) {
       ? st.restrictedTracks.map((t) => `${t.label}（仅 ${t.coveragePct}% 可报）`).join('；')
       : '几乎无明显大类专业限制，绝大多数理工、医学与文商科专业均可报考。';
 
-  const siblingLinks = COMBO_SEO_META.filter((m) => m.id !== meta.id)
+  const siblingLinks = getComboSeoMetaForProvince(provinceMeta).filter((m) => m.id !== meta.id)
     .map(
       (m) =>
         `<a href="/${escapeHtml(slug)}/${m.slug}" class="pill" style="text-decoration:none;">${escapeHtml(m.shortName)}（${statsMap[m.id]?.undergradCoveragePct ?? '--'}%）</a>`
@@ -768,13 +822,13 @@ function renderModesPage() {
           <div class="policy-card policy-card-main">
             <h3>实行「3+1+2」模式的省市</h3>
             <p class="policy-desc">
-              <strong>江苏省（已上线）</strong>、<strong>湖北省（已上线）</strong>、<strong>河南省（已上线）</strong>、<strong>河北省（已上线）</strong>、<strong>湖南省（已上线）</strong>、<strong>辽宁省（已上线）</strong>、广东省、福建省、重庆市、黑龙江省、吉林省、安徽省、江西省、广西壮族自治区、贵州省、甘肃省、山西省、内蒙古自治区、四川省、云南省、陕西省、青海省、宁夏回族自治区等。
+              <strong>江苏省（已上线）</strong>、<strong>湖北省（已上线）</strong>、<strong>河南省（已上线）</strong>、<strong>河北省（已上线）</strong>、<strong>湖南省（已上线）</strong>、<strong>辽宁省（已上线）</strong>、<strong>福建省（已上线）</strong>、<strong>广西壮族自治区（已上线）</strong>、<strong>重庆市（已上线）</strong>、<strong>陕西省（已上线）</strong>、广东省、黑龙江省、吉林省、安徽省、江西省、贵州省、甘肃省、山西省、内蒙古自治区、四川省、云南省、青海省、宁夏回族自治区等。
             </p>
           </div>
           <div class="policy-card">
             <h3>实行「3+3」模式的省市</h3>
             <p class="policy-desc">
-              浙江省（7 选 3）、上海市、北京市、天津市、山东省、海南省。不同省市在等级赋分档位（如浙江 20 档、山东 8 档、上海 11 档）及单科满分设置上略有差异。
+              <strong>山东省（已上线，6 选 3）</strong>、<strong>浙江省（已上线，7 选 3 含技术）</strong>、上海市、北京市、天津市、海南省。不同省市在等级赋分档位（如浙江 20 档、山东 8 档、上海 11 档）及单科满分设置上略有差异。
             </p>
           </div>
         </div>
@@ -934,7 +988,7 @@ function renderContactPage() {
       <section class="doc-section">
         <h3 class="doc-h3">我们期待收到以下反馈</h3>
         <ul class="policy-list">
-          <li><strong>新省份上线申请</strong>：告诉我们您所在的省份（如浙江、广东、山东、湖北、湖南、四川等），我们会按需求热度优先接入对应省份官方专业目录。</li>
+          <li><strong>新省份上线申请</strong>：告诉我们您所在的省份（如广东、四川、安徽、江西、北京、上海等），我们会按需求热度优先接入对应省份官方专业目录。</li>
           <li><strong>专业数据纠错</strong>：若发现某所高校或专业的选考要求与最新官方文件不符，请附带院校名称与专业名，我们将尽快复核更新。</li>
           <li><strong>产品体验建议</strong>：任何关于成绩录入、白皮书解读或移动端体验的改进意见，均欢迎来信交流。</li>
         </ul>
@@ -983,7 +1037,7 @@ export function renderSeoPage(urlPath, store) {
       if (segs[1] === 'fufenzhi') {
         return renderProvinceFufenzhiPage(prov, store);
       }
-      const meta = COMBO_BY_SLUG.get(segs[1]);
+      const meta = getComboSeoMetaForProvince(prov).find((m) => m.slug === segs[1]);
       if (meta) {
         return renderComboDetailPage(store, prov, meta);
       }
@@ -997,7 +1051,7 @@ export function renderSitemapXml(siteOrigin = DEFAULT_SITE_ORIGIN) {
   const provinceUrls = PROVINCE_REGISTRY.flatMap((prov) => [
     { loc: `/${prov.slug}`, priority: '0.9', freq: 'weekly' },
     { loc: `/${prov.slug}/fufenzhi`, priority: '0.85', freq: 'monthly' },
-    ...COMBO_SEO_META.map((m) => ({ loc: `/${prov.slug}/${m.slug}`, priority: '0.8', freq: 'monthly' })),
+    ...getComboSeoMetaForProvince(prov).map((m) => ({ loc: `/${prov.slug}/${m.slug}`, priority: '0.8', freq: 'monthly' })),
   ]);
   const urls = [
     { loc: '/', priority: '1.0', freq: 'weekly' },

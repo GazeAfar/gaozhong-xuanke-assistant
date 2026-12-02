@@ -1,5 +1,5 @@
 export type FirstSubjectCode = 'PHYSICS' | 'HISTORY';
-export type ElectiveSubjectCode = 'CHEMISTRY' | 'BIOLOGY' | 'POLITICS' | 'GEOGRAPHY';
+export type ElectiveSubjectCode = 'CHEMISTRY' | 'BIOLOGY' | 'POLITICS' | 'GEOGRAPHY' | 'TECHNOLOGY';
 export type SubjectCode = FirstSubjectCode | ElectiveSubjectCode;
 
 export type CombinationId =
@@ -14,7 +14,30 @@ export type CombinationId =
   | 'H_CG'
   | 'H_BP'
   | 'H_BG'
-  | 'H_PG';
+  | 'H_PG'
+  | 'PH_C'
+  | 'PH_B'
+  | 'PH_P'
+  | 'PH_G'
+  | 'E_CBP'
+  | 'E_CBG'
+  | 'E_CPG'
+  | 'E_BPG'
+  | 'P_CT'
+  | 'P_BT'
+  | 'P_PT'
+  | 'P_GT'
+  | 'PH_T'
+  | 'H_CT'
+  | 'H_BT'
+  | 'H_PT'
+  | 'H_GT'
+  | 'E_CBT'
+  | 'E_CPT'
+  | 'E_CGT'
+  | 'E_BPT'
+  | 'E_BGT'
+  | 'E_PGT';
 
 export type RatingValue = 1 | 2 | 3 | 4 | 5;
 
@@ -61,6 +84,7 @@ export const SUBJECT_LABELS: Record<SubjectCode, string> = {
   BIOLOGY: '生物学',
   POLITICS: '思想政治',
   GEOGRAPHY: '地理',
+  TECHNOLOGY: '技术',
 };
 
 export const SUBJECT_SHORT_LABELS: Record<SubjectCode, string> = {
@@ -70,6 +94,7 @@ export const SUBJECT_SHORT_LABELS: Record<SubjectCode, string> = {
   BIOLOGY: '生',
   POLITICS: '政',
   GEOGRAPHY: '地',
+  TECHNOLOGY: '技',
 };
 
 export const ADVANTAGE_LABELS: Record<RatingValue, string> = {
@@ -88,7 +113,7 @@ export const INTEREST_LABELS: Record<RatingValue, string> = {
   5: '很喜欢',
 };
 
-export type ProvinceMode = '3+1+2';
+export type ProvinceMode = '3+1+2' | '3+3';
 
 export interface ProvinceRule {
   provinceCode: string;
@@ -96,7 +121,7 @@ export interface ProvinceRule {
   mode: ProvinceMode;
   applicableYears: number[];
   firstSubjects: FirstSubjectCode[];
-  electiveSubjects: ElectiveSubjectCode[];
+  electiveSubjects: SubjectCode[];
   electivePickCount: number;
   version: string;
   status: 'published' | 'draft' | 'archived';

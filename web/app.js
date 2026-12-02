@@ -4,7 +4,7 @@ const CORE_SUBJECTS = [
   { code: 'ENGLISH', name: '英语' },
 ];
 
-const SUBJECTS = [
+const DEFAULT_SUBJECTS = [
   { code: 'PHYSICS', name: '物理' },
   { code: 'HISTORY', name: '历史' },
   { code: 'CHEMISTRY', name: '化学' },
@@ -13,7 +13,7 @@ const SUBJECTS = [
   { code: 'GEOGRAPHY', name: '地理' },
 ];
 
-const DEFAULT_COMBOS = [
+const DEFAULT_312_COMBOS = [
   { id: 'P_CB', displayName: '物理 · 化学 · 生物学' },
   { id: 'P_CP', displayName: '物理 · 化学 · 思想政治' },
   { id: 'P_CG', displayName: '物理 · 化学 · 地理' },
@@ -50,6 +50,16 @@ const PROVINCE_CONFIG = Object.assign(
   },
   typeof window !== 'undefined' && window.__PROVINCE_CONFIG__ ? window.__PROVINCE_CONFIG__ : {}
 );
+
+const SUBJECTS =
+  Array.isArray(PROVINCE_CONFIG.subjects) && PROVINCE_CONFIG.subjects.length > 0
+    ? PROVINCE_CONFIG.subjects
+    : DEFAULT_SUBJECTS;
+
+const DEFAULT_COMBOS =
+  Array.isArray(PROVINCE_CONFIG.combinations) && PROVINCE_CONFIG.combinations.length > 0
+    ? PROVINCE_CONFIG.combinations
+    : DEFAULT_312_COMBOS;
 
 const STORAGE_KEY = `${PROVINCE_CONFIG.storagePrefix}_v1`;
 const SNAPSHOT_STORAGE_KEY = `${PROVINCE_CONFIG.storagePrefix}_snapshot_v1`;
@@ -1186,8 +1196,7 @@ function renderReport(data) {
   const examTotalSectionHtml = examTotal?.hasData
     ? `
     <section class="doc-section">
-      <h3 class="doc-h3" style="margin-bottom:4px;">考试总分与排名概况</h3>
-      <p class="hint" style="margin-bottom:12px;">总分按历次考试时间加权计算（越近权重越高）；总排名为选填项，仅按已录入场次统计。</p>
+      <h3 class="doc-h3">考试总分与排名概况</h3>
       ${takeWeightExplain()}
       <div class="total-overview-grid">
         <div class="profile-item profile-item-strong">
@@ -1226,11 +1235,11 @@ function renderReport(data) {
     : '';
 
   const hasCoreData = (report.coreProfiles || []).some((p) => p.hasData);
+  const hasWeightedCoreScore = (report.coreProfiles || []).some((p) => p.scoreHistory?.length >= 2);
   const coreSectionHtml = hasCoreData
     ? `
     <section class="card">
-      <h3 style="margin:0 0 4px;font-size:17px;">语数外成绩${report.coreTotalAvg !== null ? ` <span class="pill pill-teal" style="margin-left:8px;">${report.examCount >= 2 ? '加权总分' : '总分'} ${report.coreTotalAvg} / 450</span>` : ''}</h3>
-      <p class="hint" style="margin-bottom:12px;">${report.examCount >= 2 ? '下方主科分数为多次考试加权均分（越近权重越高），并附历次得分轨迹；排名仅按已录入场次展示。' : '下方为本次录入的语数外主科成绩与排名。'}</p>
+      <h3 style="margin:0 0 12px;font-size:17px;">语数外成绩${report.coreTotalAvg !== null ? ` <span class="pill pill-teal" style="margin-left:8px;">${hasWeightedCoreScore ? '加权总分' : '三科合计'} ${report.coreTotalAvg} / 450</span>` : ''}</h3>
       ${takeWeightExplain()}
       <div class="core-profile-grid">
         ${report.coreProfiles
@@ -1274,7 +1283,7 @@ function renderReport(data) {
     <details class="metric-explain-box ${extraClass}">
       <summary>指标说明：什么是「学科实力分」和「综合推荐指数」？</summary>
       <ul class="metric-explain-list">
-        <li><strong>学科实力分（满分 100）</strong>：不是简单把三科卷面分相加，而是贴合${escapeHtml(provName)}等级赋分规则，按 <strong>60% 排名位置 + 40% 卷面加权均分</strong> 综合得出（近期明显上升 +1.5 分，有所下滑 -1.5 分）。因此<strong>卷子难、卷面分略低但排名靠前</strong>的科目，实力分会比<strong>分数略高但排名靠后</strong>的科目更高；未填排名的科目则按卷面分估算。</li>
+        <li><strong>学科实力分（满分 100）</strong>取组合内三科实力分的平均值。单科实力分按 <strong>60% 排名换算分 + 40% 卷面分</strong>计算，排名优先用年级排名，其次用班级排名。两项只有一项可用时按该项计算。多次卷面成绩按录入顺序加权，明显上升加 1.5 分，有所下滑减 1.5 分。</li>
         <li><strong>本科可报占比</strong>：基于${escapeHtml(provFullName)} ${escapeHtml(offeringsStr)} 条官方高校专业选科要求统计，反映该组合能报考多少比例的本科专业（例如含「物理+化学」的组合约 96%~97%，不含化学的物理组合约 50%）。</li>
         <li><strong>综合推荐指数（满分 100）</strong>：按 <strong>80% 学科实力分 + 20% 本科可报占比</strong> 综合计算，用于在「更容易拿高分」和「大学专业选择面更广」之间找平衡。所以有时某个组合实力分略高，但因可报本科专业少了一半，综合推荐指数就会偏低。</li>
       </ul>
@@ -1325,8 +1334,7 @@ function renderReport(data) {
       ${coreSectionHtml}
 
       <section class="doc-section">
-        <h3 class="doc-h3" style="margin-bottom:4px;">六门选考成绩画像</h3>
-        <p class="hint" style="margin-bottom:14px;">${report.examCount >= 2 ? '大字为历次考试时间加权均分（越近权重越高），下方附每次原始分轨迹；排名为选填项，仅按已录入场次统计。' : '下方为本次录入的六门选考科目成绩与排名。'}</p>
+        <h3 class="doc-h3">${SUBJECTS.length === 7 ? '七门' : '六门'}选考成绩画像</h3>
         ${takeWeightExplain()}
         <div class="profile-grid">${profilesHtml}</div>
       </section>
@@ -1346,7 +1354,7 @@ function renderReport(data) {
     <section id="section-compare" class="doc-sheet compare-sheet">
       <div class="section-header">
         <div>
-          <h2>全部 12 种组合横向对比</h2>
+          <h2>全部 ${report.allCombinations.length} 种组合横向对比</h2>
           <p class="hint">按学科实力分与${escapeHtml(provShortGeo)}招生本科专业覆盖率综合排序</p>
         </div>
         <button type="button" class="btn btn-secondary desktop-only no-print" id="btn-back-report">← 返回白皮书</button>
@@ -1892,12 +1900,14 @@ async function generateSharePosterDataUrl() {
 
   const hasExamTotal = Boolean(report.examTotalProfile?.hasData);
   const recs = (report.recommendations || []).slice(0, 3);
+  const posterProfiles = (report.subjectProfiles || []).slice(0, 9);
+  const profileRows = Math.max(2, Math.ceil(posterProfiles.length / 3));
 
   let totalH = 0;
   totalH += 218; // Header banner
   totalH += 24;
   if (hasExamTotal) totalH += 108;
-  totalH += 44 + 2 * 136 + 14 + 28; // 6-subject grid (2 rows x 3 cols)
+  totalH += 44 + profileRows * 136 + 14 + 28; // Subject grid (2 or 3 rows x 3 cols)
   totalH += 44; // Recs section title
   recs.forEach((rec, i) => {
     totalH += i === 0 ? 156 + top1SummaryLines.length * 30 : 144;
@@ -1998,10 +2008,10 @@ async function generateSharePosterDataUrl() {
     curY += 108;
   }
 
-  // Section 1: 6-Subject Profile
+  // Section 1: Subject Profile
   ctx.fillStyle = '#262626';
   ctx.font = `700 26px ${FONT}`;
-  ctx.fillText('六门选考成绩画像', PAD, curY + 24);
+  ctx.fillText(`${posterProfiles.length === 7 ? '七门' : '六门'}选考成绩画像`, PAD, curY + 24);
   ctx.fillStyle = '#8c8c8c';
   ctx.font = `400 18px ${FONT}`;
   ctx.fillText(report.examCount >= 2 ? '（时间加权均分）' : '（本次成绩）', PAD + 220, curY + 23);
@@ -2011,7 +2021,7 @@ async function generateSharePosterDataUrl() {
   const cardW = (INNER_W - colGap * 2) / 3;
   const cardH = 122;
 
-  (report.subjectProfiles || []).slice(0, 6).forEach((p, idx) => {
+  posterProfiles.forEach((p, idx) => {
     const col = idx % 3;
     const row = Math.floor(idx / 3);
     const x = PAD + col * (cardW + colGap);
@@ -2060,7 +2070,7 @@ async function generateSharePosterDataUrl() {
     }
   });
 
-  curY += cardH * 2 + colGap + 28;
+  curY += cardH * profileRows + colGap * Math.max(1, profileRows - 1) + 28;
 
   // Section 2: Top 3 Recommendations
   ctx.fillStyle = '#262626';
@@ -2170,7 +2180,7 @@ async function generateSharePosterDataUrl() {
 
   ctx.fillStyle = '#8c8c8c';
   ctx.font = `400 18px ${FONT}`;
-  ctx.fillText(`查全部 12 组合对比与 ${posterOfferingsStr} 条高校专业要求`, PAD + 20, curY + 108);
+  ctx.fillText(`查全部 ${report.allCombinations.length} 组合对比与 ${posterOfferingsStr} 条高校专业要求`, PAD + 20, curY + 108);
 
   if (qrImg) {
     drawRoundedRect(ctx, qrX - 4, qrY - 4, qrSize + 8, qrSize + 8, 8);

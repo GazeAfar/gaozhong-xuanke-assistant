@@ -246,9 +246,10 @@ function buildHeuristicCareerOutlook(report) {
         BIOLOGY: '生物学',
         POLITICS: '思想政治',
         GEOGRAPHY: '地理',
+        TECHNOLOGY: '技术',
       };
-      const addNames = added.map((s) => nameMap[s]).join('、');
-      const remNames = removed.map((s) => nameMap[s]).join('、');
+      const addNames = added.map((s) => nameMap[s] || s).join('、');
+      const remNames = removed.map((s) => nameMap[s] || s).join('、');
       let benefit = '';
       if (added.includes('BIOLOGY') && hasPhyChem) {
         benefit = '多打通临床医学、口腔、生物医药（公立医院/药企），几乎全专业可报';
@@ -256,8 +257,10 @@ function buildHeuristicCareerOutlook(report) {
         benefit = '多打通公安院校（入警）、政法及限定政治的体制内岗位';
       } else if (added.includes('GEOGRAPHY')) {
         benefit = '兼顾测绘/遥感/环保，背诵与计算负担更均衡';
+      } else if (added.includes('TECHNOLOGY')) {
+        benefit = '贴合信息与工程实践，对计算机、自动化、数字媒体等方向友好';
       } else if (added.includes('HISTORY')) {
-        benefit = '转为偏文路线，避开物理计算，主攻法学/财会/考公';
+        benefit = '兼顾人文历史方向，主攻法学/中文/财会/考公';
       } else if (added.includes('CHEMISTRY') && hasPhy) {
         benefit = '补齐“物理+化学”，解锁绝大部分理工、电网、铁路与医学专业';
       } else {
@@ -266,6 +269,8 @@ function buildHeuristicCareerOutlook(report) {
       diffFromTop1 = `${remNames} → ${addNames}：${benefit}`;
     }
 
+    const hasTech = rec.subjects.includes('TECHNOLOGY');
+    const hasHis = rec.subjects.includes('HISTORY');
     let strategicSummary = '';
     if (hasPhyChem) {
       strategicSummary =
@@ -275,6 +280,10 @@ function buildHeuristicCareerOutlook(report) {
           ? '；再加上选了生物，连公立医院对口的临床医学和生物医药也能全覆盖。'
           : hasPol
           ? '；再加上选了政治，连公安院校、政法类和限定政治的体制内岗位也能同时兼顾！'
+          : hasTech
+          ? '；再加上选了技术，在浙江信息与通用技术实践上有明显衔接优势，工科与数字产业适配度很高。'
+          : hasHis
+          ? '；同时保留了历史学科，兼顾理工与部分历史人文类方向。'
           : '；地理兼顾测绘/环保/智慧城市方向，容错率非常高。');
     } else if (hasPhy) {
       strategicSummary =
@@ -282,7 +291,7 @@ function buildHeuristicCareerOutlook(report) {
         `但家长一定要提前想清楚：国家电网最核心的电气专业、铁路系统的多数工科、以及计算机/临床医学等热门专业，现在${prov.name}几乎都要求“物理和化学一起选”。不选化学的话，这些理工央国企和医院对口专业会大幅受限，以后更偏向考公（财会/法学/经济）、银行金融和不限选科的专业。`;
     } else {
       strategicSummary =
-        `选「${rec.shortName}」是偏文科的历史路线，能报 ${stats.undergradCoveragePct}% 的本科专业。` +
+        `选「${rec.shortName}」${hasHis ? '是偏文科的历史路线' : '是不选物理的偏文/生化政地组合'}，能报 ${stats.undergradCoveragePct}% 的本科专业。` +
         `这条路在国内最稳的落脚点，是围绕公务员、选调生、事业单位、国有银行和国企职能岗提前布局（比如法学、会计审计、汉语言文学、经济金融）` +
         (hasPol ? '；选了思想政治是一大亮点，报考公安院校（入警）、公检法与部分体制内定向岗位更有优势' : '') +
         '。电网、铁路工程和临床医学等理工岗位则基本不在这条路线上。';

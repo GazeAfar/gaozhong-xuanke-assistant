@@ -9,6 +9,7 @@ const VALID_SUBJECTS = new Set([
   'BIOLOGY',
   'POLITICS',
   'GEOGRAPHY',
+  'TECHNOLOGY',
 ]);
 
 const VALID_FIRST = new Set(['PHYSICS', 'HISTORY', 'ANY', 'UNKNOWN']);

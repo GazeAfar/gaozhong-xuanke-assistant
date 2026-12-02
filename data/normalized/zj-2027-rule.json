@@ -1,0 +1,12 @@
+{
+  "provinceCode": "ZJ",
+  "provinceName": "浙江",
+  "mode": "3+3",
+  "applicableYears": [2027],
+  "firstSubjects": [],
+  "electiveSubjects": ["PHYSICS", "CHEMISTRY", "BIOLOGY", "POLITICS", "HISTORY", "GEOGRAPHY", "TECHNOLOGY"],
+  "electivePickCount": 3,
+  "version": "ZJ-2027.1",
+  "status": "published",
+  "sourceId": "S18"
+}

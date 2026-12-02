@@ -1,0 +1,12 @@
+{
+  "provinceCode": "SD",
+  "provinceName": "山东",
+  "mode": "3+3",
+  "applicableYears": [2027],
+  "firstSubjects": [],
+  "electiveSubjects": ["PHYSICS", "CHEMISTRY", "BIOLOGY", "POLITICS", "HISTORY", "GEOGRAPHY"],
+  "electivePickCount": 3,
+  "version": "SD-2027.1",
+  "status": "published",
+  "sourceId": "S16"
+}

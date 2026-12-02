@@ -165,8 +165,14 @@ for (const cfg of [
   { code: 'HE', name: '河北', file: 'he-2027.json', ruleFile: 'he-2027-rule.json', expectedCount: 91789, expectedExprs: 21 },
   { code: 'HN', name: '湖南', file: 'hn-2027.json', ruleFile: 'hn-2027-rule.json', expectedCount: 85163, expectedExprs: 20 },
   { code: 'LN', name: '辽宁', file: 'ln-2027.json', ruleFile: 'ln-2027-rule.json', expectedCount: 77851, expectedExprs: 20, expectedLevels: { 本科: 48044, 专科: 29807 }, sourceIds: ['S07', 'S08'] },
+  { code: 'FJ', name: '福建', file: 'fj-2027.json', ruleFile: 'fj-2027-rule.json', expectedCount: 49074, expectedExprs: 20, expectedLevels: { 本科: 49074 }, sourceIds: ['S09'] },
+  { code: 'GX', name: '广西', file: 'gx-2027.json', ruleFile: 'gx-2027-rule.json', expectedCount: 84692, expectedExprs: 21, expectedLevels: { 本科: 50273, 专科: 34419 }, sourceIds: ['S10', 'S11'] },
+  { code: 'CQ', name: '重庆', file: 'cq-2027.json', ruleFile: 'cq-2027-rule.json', expectedCount: 79843, expectedExprs: 20, expectedLevels: { 本科: 48547, 专科: 31296 }, sourceIds: ['S12', 'S13'] },
+  { code: 'SN', name: '陕西', file: 'sn-2027.json', ruleFile: 'sn-2027-rule.json', expectedCount: 79871, expectedExprs: 20, expectedLevels: { 本科: 49255, 专科: 30616 }, sourceIds: ['S14', 'S15'] },
+  { code: 'SD', name: '山东', file: 'sd-2027.json', ruleFile: 'sd-2027-rule.json', expectedCount: 89922, expectedExprs: 21, expectedCombos: 20, expectedLevels: { 本科: 52557, 专科: 37365 }, sourceIds: ['S16', 'S17'] },
+  { code: 'ZJ', name: '浙江', file: 'zj-2027.json', ruleFile: 'zj-2027-rule.json', expectedCount: 79170, expectedExprs: 23, expectedCombos: 35, expectedLevels: { 本科: 49058, 专科: 30112 }, sourceIds: ['S18'] },
 ]) {
-  test(`正式${cfg.name} 2027 全量库（${cfg.file}）：全部 ${cfg.expectedExprs} 种表达式 × 12 组合真值与生产校验通过`, () => {
+  test(`正式${cfg.name} 2027 全量库（${cfg.file}）：全部 ${cfg.expectedExprs} 种表达式 × ${cfg.expectedCombos || 12} 组合真值与生产校验通过`, () => {
     const realPath = path.join(rootDir, 'data', 'normalized', cfg.file);
     assert.ok(fs.existsSync(realPath), `缺少 data/normalized/${cfg.file}`);
     const bundle = JSON.parse(fs.readFileSync(realPath, 'utf8'));
@@ -179,9 +185,13 @@ for (const cfg of [
       for (const { level } of bundle.offerings) levelCounts[level] = (levelCounts[level] ?? 0) + 1;
       assert.deepEqual(levelCounts, cfg.expectedLevels);
       assert.deepEqual(bundle.dataset.sourceIds, cfg.sourceIds);
-      for (const raw of bundle.dataset.rawSources) {
-        assert.equal(raw.sha256, sources.find((source) => source.id === raw.sourceId).sha256);
-        assert.ok(fs.existsSync(path.join(rootDir, 'data', 'raw', raw.filename)));
+      if (bundle.dataset.rawSources) {
+        for (const raw of bundle.dataset.rawSources) {
+          assert.equal(raw.sha256, sources.find((source) => source.id === raw.sourceId).sha256);
+          assert.ok(fs.existsSync(path.join(rootDir, 'data', 'raw', raw.filename)));
+        }
+      } else if (bundle.dataset.rawSha256) {
+        assert.equal(bundle.dataset.rawSha256, sources.find((source) => source.id === cfg.sourceIds[0]).sha256);
       }
     }
 
@@ -216,7 +226,7 @@ for (const cfg of [
 }
 
 
-test('六省产业路径逐条匹配对应省份本科目录和选科组合', () => {
+test('全部已上线省份产业路径逐条匹配对应省份本科目录和选科组合', () => {
   for (const prov of PROVINCE_REGISTRY) {
     const industries = PROVINCE_INDUSTRIES[prov.code];
     assert.ok(industries?.length >= 3, prov.code);

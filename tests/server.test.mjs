@@ -20,6 +20,46 @@ test.after(() => {
   fs.rmSync(tmpRuntime, { recursive: true, force: true });
 });
 
+test('选科报告区分单次成绩与按科加权均分，组合分沿用原权重', () => {
+  const comboStats = { P_CB: { undergradCoveragePct: 97.1 } };
+  const firstExam = {
+    totalScore: 600,
+    coreSubjects: { CHINESE: { score: 116 }, MATH: { score: 128 }, ENGLISH: { score: 121 } },
+    subjects: { PHYSICS: { score: 91 }, CHEMISTRY: { score: 88 }, BIOLOGY: { score: 85 } },
+  };
+  const single = evaluateExamsForProvince({ exams: [firstExam] }, comboStats);
+  assert.equal(single.coreTotalAvg, 365);
+  assert.match(single.coreInsights.join(' '), /本次成绩 128\/150/);
+  assert.doesNotMatch(single.coreInsights.join(' '), /加权均分/);
+  assert.equal(single.recommendations[0].academicScore, 88);
+  assert.equal(single.recommendations[0].compositeScore, 89.8);
+  assert.match(single.recommendations[0].scoreReasons[0], /本次成绩 91/);
+
+  const multiple = evaluateExamsForProvince({ exams: [
+    {
+      ...firstExam,
+      gradeSize: 100,
+      coreSubjects: { ...firstExam.coreSubjects, MATH: { score: 112 } },
+      subjects: { ...firstExam.subjects, PHYSICS: { score: 80, gradeRank: 20 } },
+    },
+    {
+      totalScore: 650,
+      gradeSize: 100,
+      coreSubjects: { MATH: { score: 128 } },
+      subjects: { PHYSICS: { score: 90, gradeRank: 10 } },
+    },
+  ] }, comboStats);
+  assert.equal(multiple.examTotalProfile.avgScore, 626.7);
+  assert.equal(multiple.coreTotalAvg, 357.6);
+  assert.match(multiple.coreInsights.join(' '), /加权均分 120\.6\/150/);
+  assert.match(multiple.coreInsights.join(' '), /本次成绩 121\/150/);
+  assert.equal(multiple.subjectProfiles.find((p) => p.code === 'PHYSICS').strengthIndex, 87.4);
+  assert.equal(multiple.recommendations[0].academicScore, 86.8);
+  assert.equal(multiple.recommendations[0].compositeScore, 88.9);
+  assert.match(multiple.recommendations[0].scoreReasons[0], /加权均分 85\.3（历次 80 → 90）/);
+  assert.match(multiple.recommendations[0].scoreReasons[1], /本次成绩 88/);
+});
+
 test('MemoryStore 成功加载全部 79,753 条真实江苏 2027 官方数据', () => {
   const stats = store.getStats();
   assert.equal(stats.datasetVersion, 'JS-2027.1');
@@ -269,4 +309,111 @@ test('6 省扩展与 LRU 懒加载缓存：河南/河北/湖南/辽宁独立检�
   assert.ok(sitemap.includes('https://xuanke.visc.cn/hunan</loc>'));
   assert.ok(sitemap.includes('https://xuanke.visc.cn/hunan/fufenzhi</loc>'));
   assert.equal((sitemap.match(/<loc>https:\/\/xuanke\.visc\.cn\/liaoning(?:\/[^<]+)?<\/loc>/g) || []).length, 14);
+});
+
+test('10 省全量扩展：福建/广西/重庆/陕西独立检索、SSR、Sitemap 且内存缓存严格有界', async () => {
+  assert.equal(store.getStats('FJ').offeringsCount, 49074);
+  assert.equal(store.getStats('GX').offeringsCount, 84692);
+  assert.equal(store.getStats('CQ').offeringsCount, 79843);
+  assert.equal(store.getStats('SN').offeringsCount, 79871);
+
+  const [fjRes, gxRes, cqRes, snRes] = await Promise.all([
+    store.searchOfferingsFiltered({ provinceCode: 'FJ', q: '厦门大学', level: '本科', offset: 0, limit: 5 }),
+    store.searchOfferingsFiltered({ provinceCode: 'GX', q: '广西大学', level: '本科', offset: 0, limit: 5 }),
+    store.searchOfferingsFiltered({ provinceCode: 'CQ', q: '重庆大学', level: '本科', offset: 0, limit: 5 }),
+    store.searchOfferingsFiltered({ provinceCode: 'SN', q: '西安交通大学', level: '本科', offset: 0, limit: 5 }),
+  ]);
+  assert.ok(fjRes.total > 0 && fjRes.datasetVersion === 'FJ-2027.1');
+  assert.ok(gxRes.total > 0 && gxRes.datasetVersion === 'GX-2027.1');
+  assert.ok(cqRes.total > 0 && cqRes.datasetVersion === 'CQ-2027.1');
+  assert.ok(snRes.total > 0 && snRes.datasetVersion === 'SN-2027.1');
+
+  const cacheInfo = store.getCacheInfo();
+  assert.ok(cacheInfo.cachedDatasets.length <= cacheInfo.maxCachedDatasets);
+
+  const fjPage = renderProvinceWorkbenchPage(getProvinceByCode('FJ'), store);
+  const gxPage = renderProvinceWorkbenchPage(getProvinceByCode('GX'), store);
+  const cqPage = renderProvinceWorkbenchPage(getProvinceByCode('CQ'), store);
+  const snPage = renderProvinceWorkbenchPage(getProvinceByCode('SN'), store);
+  assert.ok(fjPage.includes('高中选科助手 · 福建') && fjPage.includes('49,074') && fjPage.includes('/qr-fujian.svg'));
+  assert.ok(gxPage.includes('高中选科助手 · 广西') && gxPage.includes('84,692') && gxPage.includes('/qr-guangxi.svg'));
+  assert.ok(cqPage.includes('高中选科助手 · 重庆') && cqPage.includes('79,843') && cqPage.includes('/qr-chongqing.svg'));
+  assert.ok(snPage.includes('高中选科助手 · 陕西') && snPage.includes('79,871') && snPage.includes('/qr-shaanxi.svg'));
+
+  assert.ok(renderSeoPage('/fujian/fufenzhi', store).includes('福建省高考「等级赋分制」详解'));
+  assert.ok(renderSeoPage('/guangxi/wuhuasheng', store).includes('在桂招生专业选科目录'));
+  assert.ok(renderSeoPage('/chongqing/wuhuadi', store).includes('在渝招生专业选科目录'));
+  assert.ok(renderSeoPage('/shaanxi/fufenzhi', store).includes('陕西省高考「等级赋分制」详解'));
+
+  const sitemap = renderSitemapXml('https://xuanke.visc.cn');
+  for (const slug of ['fujian', 'guangxi', 'chongqing', 'shaanxi']) {
+    const re = new RegExp(`<loc>https://xuanke\\.visc\\.cn/${slug}(?:/[^<]+)?</loc>`, 'g');
+    assert.equal((sitemap.match(re) || []).length, 14, `${slug} sitemap count`);
+  }
+});
+
+test('3+3 模式全量验收：山东（6选3 / 20组合）与浙江（7选3含技术 / 35组合）检索、报告、SSR与Sitemap', async () => {
+  assert.equal(store.getStats('SD').offeringsCount, 89922);
+  assert.equal(store.getStats('ZJ').offeringsCount, 79170);
+
+  const sdStats = store.getComboMajorStats('SD');
+  const zjStats = store.getComboMajorStats('ZJ');
+  assert.equal(Object.keys(sdStats).length, 20);
+  assert.equal(Object.keys(zjStats).length, 35);
+  assert.ok(sdStats.PH_C && sdStats.E_CBG && !sdStats.P_CT);
+  assert.ok(zjStats.P_CT && zjStats.E_PGT && zjStats.PH_T);
+
+  const [sdRes, zjRes] = await Promise.all([
+    store.searchOfferingsFiltered({ provinceCode: 'SD', q: '山东大学', level: '本科', offset: 0, limit: 5 }),
+    store.searchOfferingsFiltered({ provinceCode: 'ZJ', q: '浙江大学', level: '本科', offset: 0, limit: 5 }),
+  ]);
+  assert.ok(sdRes.total > 0 && sdRes.datasetVersion === 'SD-2027.1');
+  assert.ok(zjRes.total > 0 && zjRes.datasetVersion === 'ZJ-2027.1');
+
+  // 验证浙江 7 科成绩评估出 35 组（含技术组合）
+  const zjMeta = getProvinceByCode('ZJ');
+  const zjReport = evaluateExamsForProvince(
+    {
+      province: 'ZJ',
+      examYear: 2029,
+      studentName: '浙江测试生',
+      exams: [
+        {
+          name: '第 1 次考试',
+          subjects: {
+            PHYSICS: { score: 92 },
+            CHEMISTRY: { score: 90 },
+            TECHNOLOGY: { score: 95 },
+            BIOLOGY: { score: 78 },
+            HISTORY: { score: 70 },
+            POLITICS: { score: 72 },
+            GEOGRAPHY: { score: 75 },
+          },
+        },
+      ],
+    },
+    zjStats,
+    zjMeta
+  );
+  assert.equal(zjReport.mode, '3+3');
+  assert.equal(zjReport.subjectProfiles.length, 7);
+  assert.equal(zjReport.allCombinations.length, 35);
+  assert.equal(zjReport.recommendations[0].id, 'P_CT');
+  const zjCareer = await generateCareerOutlook(zjReport, {});
+  assert.ok(zjCareer.macroPillars.some((p) => p.theme === 'local'));
+  assert.ok(zjCareer.byCombination[0].strategicSummary.includes('技术'));
+
+  // 验证山东/浙江 SSR、组合路由边界与 Sitemap 数量
+  const sdPage = renderProvinceWorkbenchPage(getProvinceByCode('SD'), store);
+  const zjPage = renderProvinceWorkbenchPage(zjMeta, store);
+  assert.ok(sdPage.includes('高中选科助手 · 山东') && sdPage.includes('八等级赋分制') && sdPage.includes('20 种选科组合'));
+  assert.ok(zjPage.includes('高中选科助手 · 浙江') && zjPage.includes('二十等级赋分制') && zjPage.includes('35 种选科组合'));
+  assert.ok(renderSeoPage('/shandong/wushihua', store)?.includes('在鲁招生专业选科目录'));
+  assert.equal(renderSeoPage('/shandong/wuhuaji', store), null);
+  assert.equal(renderSeoPage('/jiangsu/wushihua', store), null);
+  assert.ok(renderSeoPage('/zhejiang/wuhuaji', store)?.includes('在浙招生专业选科目录'));
+
+  const sitemap = renderSitemapXml('https://xuanke.visc.cn');
+  assert.equal((sitemap.match(/<loc>https:\/\/xuanke\.visc\.cn\/shandong(?:\/[^<]+)?<\/loc>/g) || []).length, 22);
+  assert.equal((sitemap.match(/<loc>https:\/\/xuanke\.visc\.cn\/zhejiang(?:\/[^<]+)?<\/loc>/g) || []).length, 37);
 });

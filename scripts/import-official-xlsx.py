@@ -29,6 +29,7 @@ SUBJECT_MAP = [
     ("历史", "HISTORY"),
     ("化学", "CHEMISTRY"),
     ("地理", "GEOGRAPHY"),
+    ("技术", "TECHNOLOGY"),
 ]
 
 
@@ -73,7 +74,35 @@ def parse_requirement(raw_text: str):
     return first_subject, tree, "approved"
 
 
+def read_xls_sheets_rows(xls_path: str, sheet_indices=None):
+    import xlrd
+
+    if not sheet_indices:
+        sheet_indices = [1]
+    wb = xlrd.open_workbook(xls_path)
+    all_sheet_rows = []
+    for sidx in sheet_indices:
+        if sidx < 1 or sidx > wb.nsheets:
+            continue
+        sh = wb.sheet_by_index(sidx - 1)
+        rows = []
+        for r in range(sh.nrows):
+            vals = []
+            for c in range(sh.ncols):
+                v = sh.cell_value(r, c)
+                if isinstance(v, float) and v.is_integer():
+                    vals.append(str(int(v)))
+                else:
+                    vals.append(str(v).strip())
+            if any(vals):
+                rows.append(vals)
+        all_sheet_rows.append(rows)
+    return all_sheet_rows
+
+
 def read_sheets_rows(xlsx_path: str, sheet_indices=None):
+    if xlsx_path.lower().endswith(".xls"):
+        return read_xls_sheets_rows(xlsx_path, sheet_indices)
     if not sheet_indices:
         sheet_indices = [1]
     with zipfile.ZipFile(xlsx_path, "r") as z:
@@ -207,6 +236,11 @@ def main():
             level = "专科" if "专科" in raw_level or "高职" in raw_level else raw_level
             inst_code = r[idx_inst_code].strip()
             inst_name = r[idx_inst_name].strip()
+            if inst_code in ("院校代码", "学校代码") and inst_name in ("院校名称", "学校名称"):
+                # 若同一工作表尾部附带不同列结构的专项子表（如军队院校「首选科目/再选科目」），停止继续混入普通高校表
+                if any(cell in ("首选科目", "再选科目") for cell in r):
+                    break
+                continue
             major_code = r[idx_major_code].strip() or None
             major_name = r[idx_major_name].strip()
             req_raw = r[idx_req].strip()

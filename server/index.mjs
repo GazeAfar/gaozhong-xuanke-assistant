@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMemoryStore } from './store.mjs';
 import { createActionDispatcher } from './handlers.mjs';
-import { evaluateExamsForProvince, COMBINATIONS } from './advisor.mjs';
+import { evaluateExamsForProvince, findCombinationById } from './advisor.mjs';
 import { generateCareerOutlook } from './ai-career.mjs';
 import { renderSeoPage, renderSitemapXml } from './seo-pages.mjs';
 import { renderProvinceWorkbenchPage } from './province-workbench.mjs';
@@ -118,7 +118,7 @@ function serveStaticFile(res, urlPath) {
 
 function matchOfferingByComboId(offering, combinationId) {
   if (!combinationId) return null;
-  const combo = COMBINATIONS.find((c) => c.id === combinationId);
+  const combo = findCombinationById(combinationId);
   if (!combo) return null;
   if (offering.reviewStatus !== 'approved') return 'unknown';
   const set = new Set(combo.subjects);
